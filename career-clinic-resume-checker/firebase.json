@@ -18,7 +18,34 @@
       "test/**",
       "tools/**",
       "docs/**",
-      "RFS_v3/**"
+      "RFS_v3/**",
+      "server/**",
+      "src/**",
+      "scripts/**",
+      "tests/**",
+      "data/**",
+      "**/*_BUNDLE.txt",
+      "**/*.zip",
+      "**/*.cjs",
+      "**/*.eml",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.tsbuildinfo",
+      "jd_library*.json",
+      "server.js",
+      "notify-team.js",
+      "dispatch-onetime-email.js",
+      "next.config.mjs",
+      "package*.json",
+      "tsconfig.json",
+      "firestore.*",
+      "storage.rules",
+      "notification_email_*",
+      "*_view*.png",
+      "results_*.png",
+      "update-*.js",
+      "apply-*.js",
+      "replace-*.js"
     ],
     "redirects": [
       {
@@ -69,24 +96,12 @@
         "destination": "/favicon.png"
       },
       {
-        "source": "/ResumeFitScore/fit-engine-v3.js",
-        "destination": "/fit-engine-v3.js"
+        "source": "/ResumeFitScore/rfs-diagnostics.js",
+        "destination": "/rfs-diagnostics.js"
       },
       {
-        "source": "/ResumeFitScore/rfs-v3-bridge.js",
-        "destination": "/rfs-v3-bridge.js"
-      },
-      {
-        "source": "/ResumeFitScore/data/rfs-v3-content.js",
-        "destination": "/data/rfs-v3-content.js"
-      },
-      {
-        "source": "/ResumeFitScore/data/rfs-v3-companies.js",
-        "destination": "/data/rfs-v3-companies.js"
-      },
-      {
-        "source": "/ResumeFitScore/data/rfs-v3-schools.js",
-        "destination": "/data/rfs-v3-schools.js"
+        "source": "/ResumeFitScore/rfs-client.js",
+        "destination": "/rfs-client.js"
       },
       {
         "source": "/ResumeFitScore",

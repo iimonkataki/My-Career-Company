@@ -45,190 +45,6 @@
     lastResult: null
   };
 
-  // Role keyword dictionaries (18 curated keywords per role)
-  const ROLE_KEYWORDS = {
-    consulting: [
-      { name: "Market Sizing", regex: /\bmarket\s*sizing\b/i },
-      { name: "Due Diligence", regex: /\bdue\s*diligence\b/i },
-      { name: "Go-To-Market / GTM", regex: /\b(?:go[- ]to[- ]market|gtm)\b/i },
-      { name: "Competitive Benchmarking", regex: /\b(?:competitive|industry)\s*benchmark(?:ing|s)?\b/i },
-      { name: "Cost Optimization", regex: /\bcost\s*optimi[zs]ation\b/i },
-      { name: "MECE Framework", regex: /\bmece\b/i },
-      { name: "Value Proposition", regex: /\bvalue\s*proposition\b/i },
-      { name: "Financial Modeling", regex: /\bfinancial\s*model(?:ing|s)?\b/i },
-      { name: "Competitive Landscape", regex: /\bcompetitive\s*(?:landscape|landscaping|intelligence)\b/i },
-      { name: "Hypothesis-Driven", regex: /\bhypothesis[- ]driven\b/i },
-      { name: "Operational Excellence", regex: /\boperational\s*excellence\b/i },
-      { name: "CAGR", regex: /\bcagr\b/i },
-      { name: "Growth Strategy", regex: /\bgrowth\s*strateg(?:y|ies)\b/i },
-      { name: "Synergy Realization", regex: /\bsynerg(?:y|ies)\b/i },
-      { name: "Stakeholder Management", regex: /\bstakeholder\s*management\b/i },
-      { name: "Change Management", regex: /\bchange\s*management\b/i },
-      { name: "Post-Merger Integration", regex: /\b(?:post[- ]merger\s*integration|pmi)\b/i },
-      { name: "Digital Transformation", regex: /\bdigital\s*transformation\b/i }
-    ],
-    finance: [
-      { name: "DCF Valuation", regex: /\bdcf\b/i },
-      { name: "Financial Modeling", regex: /\bfinancial\s*model(?:ing|s)?\b/i },
-      { name: "Valuation", regex: /\bvaluation(?:s)?\b/i },
-      { name: "EBITDA", regex: /\bebitda\b/i },
-      { name: "P&L Management", regex: /\bp\s*&\s*l|profit\s*and\s*loss\b/i },
-      { name: "Credit Risk", regex: /\bcredit\s*risk\b/i },
-      { name: "Portfolio Management", regex: /\bportfolio\s*management\b/i },
-      { name: "Equity Research", regex: /\bequity\s*research\b/i },
-      { name: "Capital Structure", regex: /\bcapital\s*structure\b/i },
-      { name: "Working Capital", regex: /\bworking\s*capital\b/i },
-      { name: "M&A", regex: /\bm\s*&\s*a|mergers?\s*and\s*acquisitions?\b/i },
-      { name: "Basel Norms", regex: /\bbasel(?:\s*(?:ii|iii|iv))?\b/i },
-      { name: "Fixed Income", regex: /\bfixed\s*income\b/i },
-      { name: "Derivatives", regex: /\bderivative(?:s)?\b/i },
-      { name: "Sensitivity Analysis", regex: /\bsensitivity\s*analysis\b/i },
-      { name: "IRR", regex: /\birr|internal\s*rate\s*of\s*return\b/i },
-      { name: "NPV", regex: /\bnpv|net\s*present\s*value\b/i },
-      { name: "Due Diligence", regex: /\bdue\s*diligence\b/i }
-    ],
-    marketing: [
-      { name: "Brand Strategy", regex: /\bbrand\s*strateg(?:y|ies)\b/i },
-      { name: "Customer Acquisition", regex: /\bcustomer\s*acquisition\b/i },
-      { name: "CAC", regex: /\bcac|customer\s*acquisition\s*cost\b/i },
-      { name: "Customer LTV", regex: /\bltv|customer\s*lifetime\s*value\b/i },
-      { name: "Go-To-Market / GTM", regex: /\b(?:go[- ]to[- ]market|gtm)\b/i },
-      { name: "Campaign Optimization", regex: /\bcampaign\s*optimi[zs]ation\b/i },
-      { name: "Digital Marketing", regex: /\bdigital\s*marketing\b/i },
-      { name: "Market Research", regex: /\bmarket\s*research\b/i },
-      { name: "Consumer Insights", regex: /\bconsumer\s*insights?\b/i },
-      { name: "Brand Positioning", regex: /\bbrand\s*positioning\b/i },
-      { name: "SEO / SEM", regex: /\b(?:seo|sem)\b/i },
-      { name: "Conversion Funnel", regex: /\bconversion\s*funnel\b/i },
-      { name: "Retention Strategy", regex: /\bretention\b/i },
-      { name: "Content Strategy", regex: /\bcontent\s*strateg(?:y|ies)\b/i },
-      { name: "ROAS", regex: /\broas|return\s*on\s*ad\s*spend\b/i },
-      { name: "Product Marketing", regex: /\bproduct\s*marketing\b/i },
-      { name: "Brand Equity", regex: /\bbrand\s*equity\b/i },
-      { name: "Omnichannel", regex: /\bomnichannel\b/i }
-    ],
-    product: [
-      { name: "Product Roadmap", regex: /\b(?:product\s*)?roadmap(?:s)?\b/i },
-      { name: "User Stories", regex: /\buser\s*stor(?:y|ies)\b/i },
-      { name: "Wireframing & Prototyping", regex: /\b(?:wirefram(?:e|ing|es)|mockups?|prototyp(?:e|ing|es)|figma)\b/i },
-      { name: "Agile / Scrum / Sprints", regex: /\b(?:agile|scrum|sprint(?:s| planning)?|kanban|jira)\b/i },
-      { name: "A/B Testing & Experimentation", regex: /\b(?:a\/b\s*test(?:ing|s)?|multivariate\s*testing|experimentation)\b/i },
-      { name: "Feature Prioritization", regex: /\b(?:feature\s*prioriti[zs]ation|rice\s*framework|moscow|backlog\s*prioritization)\b/i },
-      { name: "PRD / Tech Specs", regex: /\b(?:prd|product\s*requirement(?:s)?\s*document|product\s*specs?|technical\s*specifications?)\b/i },
-      { name: "User Personas & Research", regex: /\b(?:user\s*personas?|user\s*research|customer\s*discovery|usability\s*testing)\b/i },
-      { name: "UI/UX & Customer Journeys", regex: /\b(?:ui\/ux|user\s*experience|customer\s*journeys?|user\s*flows?)\b/i },
-      { name: "North Star Metric & OKRs", regex: /\b(?:north\s*star(?:\s*metric)?|okrs?|product\s*kpis?)\b/i },
-      { name: "User Retention & Churn", regex: /\b(?:retention(?:\s*rate)?|churn(?:\s*rate|\s*reduction)?|cohort\s*retention)\b/i },
-      { name: "Product Discovery & MVP", regex: /\b(?:product\s*discovery|mvp|minimum\s*viable\s*product)\b/i },
-      { name: "Backlog & Sprint Grooming", regex: /\b(?:backlog(?:\s*grooming|\s*refinement)?|sprint\s*backlog)\b/i },
-      { name: "API & Cross-Functional Engineering", regex: /\b(?:api(?:s)?|cross[- ]functional\s*engineering|engineering\s*sprints)\b/i },
-      { name: "Product-Market Fit (PMF)", regex: /\b(?:product[- ]market\s*fit|pmf)\b/i },
-      { name: "Funnel & Activation Metrics", regex: /\b(?:funnel\s*optimi[zs]ation|drop[- ]off|activation\s*rate|onboarding\s*flow)\b/i },
-      { name: "Product Analytics", regex: /\b(?:product\s*analytics|mixpanel|amplitude|google\s*analytics|ga4|metabase)\b/i },
-      { name: "Product Lifecycle Management", regex: /\b(?:product\s*lifecycle|feature\s*adoption|go[- ]to[- ]market|gtm)\b/i }
-    ],
-    operations: [
-      { name: "Supply Chain Optimization", regex: /\bsupply\s*chain\b/i },
-      { name: "Six Sigma", regex: /\bsix\s*sigma\b/i },
-      { name: "Lean Manufacturing", regex: /\blean\b/i },
-      { name: "Inventory Management", regex: /\binventory\s*management\b/i },
-      { name: "Logistics", regex: /\blogistics?\b/i },
-      { name: "Procurement", regex: /\bprocurement\b/i },
-      { name: "Vendor Management", regex: /\bvendor\s*management\b/i },
-      { name: "Root Cause Analysis", regex: /\broot\s*cause\s*analysis|rca\b/i },
-      { name: "Kaizen", regex: /\bkaizen\b/i },
-      { name: "Warehouse Management", regex: /\bwarehouse\s*management\b/i },
-      { name: "Demand Forecasting", regex: /\bdemand\s*forecasting\b/i },
-      { name: "S&OP", regex: /\bs&op|sales\s*and\s*operations\s*planning\b/i },
-      { name: "Turnaround Time (TAT)", regex: /\bturnaround\s*time|tat\b/i },
-      { name: "Quality Assurance", regex: /\bquality\s*assurance|qa\b/i },
-      { name: "Bottleneck Analysis", regex: /\bbottleneck(?:s)?\b/i },
-      { name: "ERP Systems", regex: /\berp|sap|oracle\b/i },
-      { name: "Cost Reduction", regex: /\bcost\s*reduction\b/i },
-      { name: "Process Automation", regex: /\bprocess\s*automation\b/i }
-    ],
-    hr: [
-      { name: "Talent Acquisition", regex: /\btalent\s*acquisition\b/i },
-      { name: "Employee Engagement", regex: /\bemployee\s*engagement\b/i },
-      { name: "Performance Management", regex: /\bperformance\s*management\b/i },
-      { name: "HRBP", regex: /\bhrbp|human\s*resources?\s*business\s*partner\b/i },
-      { name: "Compensation & Benefits", regex: /\bcompensation\s*&\s*benefits|c&b\b/i },
-      { name: "Attrition Analysis", regex: /\battrition\b/i },
-      { name: "Onboarding Process", regex: /\bonboarding\b/i },
-      { name: "Succession Planning", regex: /\bsuccession\s*planning\b/i },
-      { name: "Competency Mapping", regex: /\bcompetency\s*mapping\b/i },
-      { name: "Employee Relations", regex: /\bemployee\s*relations\b/i },
-      { name: "HR Analytics", regex: /\bhr\s*analytics\b/i },
-      { name: "Diversity & Inclusion (D&I)", regex: /\bdiversity\s*&\s*inclusion|d&i\b/i },
-      { name: "Policy Formulation", regex: /\bpolicy\s*formulation\b/i },
-      { name: "Learning & Development (L&D)", regex: /\blearning\s*&\s*development|l&d|training\b/i },
-      { name: "Workforce Planning", regex: /\bworkforce\s*planning\b/i },
-      { name: "KPI Framework", regex: /\bkpi(?:s)?\b/i },
-      { name: "HRIS Systems", regex: /\bhris|workday|peoplesoft\b/i },
-      { name: "Organization Design", regex: /\borgani[zs]ation(?:al)?\s*design\b/i }
-    ],
-    analytics: [
-      { name: "Predictive Modeling", regex: /\bpredictive\s*model(?:ing)?\b/i },
-      { name: "SQL Queries", regex: /\bsql\b/i },
-      { name: "Python", regex: /\bpython\b/i },
-      { name: "Tableau", regex: /\btableau\b/i },
-      { name: "Power BI", regex: /\bpower\s*bi\b/i },
-      { name: "Machine Learning", regex: /\bmachine\s*learning|ml\b/i },
-      { name: "Data Visualization", regex: /\bdata\s*visuali[zs]ation\b/i },
-      { name: "Statistical Analysis", regex: /\bstatistical\s*analysis|statistics\b/i },
-      { name: "ETL Pipelines", regex: /\betl\b/i },
-      { name: "Regression Analysis", regex: /\bregression\b/i },
-      { name: "Cohort Analysis", regex: /\bcohort\s*analysis\b/i },
-      { name: "A/B Testing", regex: /\ba\/b\s*testing\b/i },
-      { name: "Data Wrangling", regex: /\bdata\s*(?:wrangling|cleaning)\b/i },
-      { name: "Executive Dashboards", regex: /\bdashboard(?:s)?\b/i },
-      { name: "Exploratory Data Analysis (EDA)", regex: /\bexploratory\s*data\s*analysis|eda\b/i },
-      { name: "R Programming", regex: /\br\s*programming|\br\s*language\b/i },
-      { name: "Clustering Algorithms", regex: /\bclustering\b/i },
-      { name: "Time Series Forecasting", regex: /\btime\s*series\b/i }
-    ],
-    genman: [
-      { name: "P&L Management", regex: /\bp\s*&\s*l|profit\s*and\s*loss\b/i },
-      { name: "Cross-Functional Leadership", regex: /\bcross[- ]functional\b/i },
-      { name: "Strategic Planning", regex: /\bstrategic\s*planning\b/i },
-      { name: "Business Development", regex: /\bbusiness\s*development\b/i },
-      { name: "Operations Management", regex: /\boperations?\s*management\b/i },
-      { name: "Resource Allocation", regex: /\bresource\s*allocation\b/i },
-      { name: "Change Leadership", regex: /\bchange\s*leadership\b/i },
-      { name: "Revenue Growth", regex: /\brevenue\s*growth\b/i },
-      { name: "Budgeting & Forecasting", regex: /\bbudget(?:ing)?\b/i },
-      { name: "Risk Management", regex: /\brisk\s*management\b/i },
-      { name: "Corporate Governance", regex: /\bgovernance\b/i },
-      { name: "Organizational Transformation", regex: /\borgani[zs]ation(?:al)?\s*transformation\b/i },
-      { name: "Client Relationship Management", regex: /\bclient\s*relationship\b/i },
-      { name: "Program Management", regex: /\bprogram\s*management\b/i },
-      { name: "Team Mentoring", regex: /\bteam\s*(?:mentoring|leadership|supervision)\b/i },
-      { name: "Performance Tracking", regex: /\bperformance\s*tracking\b/i },
-      { name: "Continuous Improvement", regex: /\bcontinuous\s*improvement\b/i },
-      { name: "Contract Negotiation", regex: /\bcontract\s*negotiation\b/i }
-    ],
-    sales: [
-      { name: "B2B Sales", regex: /\bb2b(?:\s*sales)?\b/i },
-      { name: "Pipeline Management", regex: /\bpipeline\b/i },
-      { name: "Quota Attainment", regex: /\bquota\b/i },
-      { name: "Lead Generation", regex: /\blead\s*generation\b/i },
-      { name: "Key Account Management", regex: /\bkey\s*account(?:s)?|kam\b/i },
-      { name: "Contract Negotiation", regex: /\bcontract\s*negotiation\b/i },
-      { name: "Revenue Generation", regex: /\brevenue\s*generation|arr|acv\b/i },
-      { name: "Client Acquisition", regex: /\bclient\s*acquisition\b/i },
-      { name: "CRM / Salesforce", regex: /\bcrm|salesforce|hubspot\b/i },
-      { name: "Outbound Prospecting", regex: /\bprospecting|outbound\b/i },
-      { name: "Deal Sizing", regex: /\bdeal\s*si[zs]ing|deal\s*closure\b/i },
-      { name: "Stakeholder Engagement", regex: /\bstakeholder\s*engagement\b/i },
-      { name: "Sales Enablement", regex: /\bsales\s*enablement\b/i },
-      { name: "Cross-Selling", regex: /\bcross[- ]selling|up[- ]selling\b/i },
-      { name: "Value-Based Selling", regex: /\bvalue[- ]based\s*selling\b/i },
-      { name: "RFP / Bid Management", regex: /\brfp|bid\s*management\b/i },
-      { name: "Territory Management", regex: /\bterritory\s*management\b/i },
-      { name: "Customer Retention", regex: /\bcustomer\s*retention\b/i }
-    ]
-  };
-
   // Comprehensive Domain Metadata: Labels, Icons, Certifications & Capstones
   const DOMAIN_METADATA = {
     consulting: {
@@ -249,7 +65,6 @@
         "Corporate turnaround & hypothesis-driven restructuring strategy deck",
         "Post-Merger Integration (PMI) synergy realization & governance roadmap"
       ],
-      titleKeywords: ['management consultant', 'strategy consultant', 'associate consultant', 'senior consultant', 'principal consultant', 'engagement manager', 'consulting analyst', 'strategy advisory', 'mckinsey', 'bcg', 'bain']
     },
     finance: {
       label: "Investment Banking & Corporate Finance",
@@ -269,7 +84,6 @@
         "Working capital management & credit risk appraisal for mid-market corporate",
         "Portfolio sensitivity analysis & Monte Carlo simulation on Indian equities"
       ],
-      titleKeywords: ['finance', 'investment banking', 'equity research', 'wealth management', 'dcf', 'valuation', 'm&a', 'financial analyst', 'credit risk', 'portfolio']
     },
     marketing: {
       label: "Brand Management & Product Marketing",
@@ -289,7 +103,6 @@
         "Consumer insight study & brand repositioning deck based on primary research (N=200+)",
         "Retention & churn reduction playbook for a mobile subscription application"
       ],
-      titleKeywords: ['marketing', 'brand manager', 'brand management', 'growth marketing', 'digital marketing', 'campaign', 'gtm', 'social media', 'consumer insights']
     },
     sales: {
       label: "Enterprise Sales & Business Development",
@@ -309,7 +122,6 @@
         "Key account expansion plan & cross-sell pipeline forecast for Tier-1 enterprise clients",
         "RFP pitch response & commercial proposal pricing simulator"
       ],
-      titleKeywords: ['sales', 'business development', 'account executive', 'b2b', 'quota', 'pipeline', 'sales manager', 'client acquisition', 'revenue', 'prospecting']
     },
     product: {
       label: "Product Management & Tech",
@@ -329,7 +141,6 @@
         "A/B test experiment design & funnel drop-off audit on an onboarding flow",
         "Competitive benchmarking & product teardown of leading Indian tech unicorns"
       ],
-      titleKeywords: ['product manager', 'associate product manager', 'apm', 'senior product manager', 'group product manager', 'product management', 'product owner', 'technical product manager', 'head of product', 'prd', 'wireframes', 'product roadmap']
     },
     operations: {
       label: "Operations & Supply Chain Management",
@@ -349,7 +160,6 @@
         "End-to-end Root Cause Analysis (Fishbone/5 Whys) for manufacturing defect reduction",
         "Vendor scorecard & sustainable procurement strategy for tier-1 suppliers"
       ],
-      titleKeywords: ['operations', 'supply chain', 'procurement', 'logistics', 'inventory', 'six sigma', 'manufacturing', 'warehouse', 'lean']
     },
     analytics: {
       label: "Business Analytics & Data Science",
@@ -369,7 +179,6 @@
         "Predictive customer churn model with logistic regression & random forest",
         "Automated ETL pipeline & SQL relational database schema for retail transactions"
       ],
-      titleKeywords: ['analytics', 'data analyst', 'data scientist', 'bi', 'tableau', 'power bi', 'machine learning', 'predictive', 'sql', 'python']
     },
     genman: {
       label: "General Management & Leadership",
@@ -389,7 +198,6 @@
         "ESG integration and corporate governance audit for an Indian enterprise",
         "New market entry feasibility study & joint venture risk assessment"
       ],
-      titleKeywords: ['general management', 'business unit', 'p&l', 'leadership', 'management trainee', 'cross-functional', 'program management']
     },
     hr: {
       label: "Human Resources & People Strategy",
@@ -409,7 +217,6 @@
         "Campus talent acquisition & employer branding strategy for Day-0 recruitment",
         "Workforce planning model & compensation benchmarking across tech roles"
       ],
-      titleKeywords: ['human resources', 'talent acquisition', 'hrbp', 'people operations', 'recruiter', 'learning and development', 'compensation']
     }
   };
 
@@ -418,9 +225,6 @@
    */
   function parseJdLinkTitle(url) {
     if (!url || typeof url !== 'string') return 'Target Job Link';
-    if (window.RFSv3Bridge && window.RFSv3Bridge.parseJobUrl) {
-      try { const p = window.RFSv3Bridge.parseJobUrl(url); if (p && p.display) return p.display; } catch (_) { /* fall back below */ }
-    }
     try {
       const parsed = new URL(url.trim());
       const pathname = decodeURIComponent(parsed.pathname || '');
@@ -478,101 +282,20 @@
   }
 
   /**
-   * Intelligently infer target recruitment domain from JD text, URL, title, or filename
-   * Rectifies Consulting default bias by evaluating word-bounded domain competencies and title weights.
+   * Infer the target recruitment domain from JD text, URL, title or file name.
+   * Detection runs on the private scoring service, not in the browser. Resolves with a legacy role key (e.g. 'consulting') or null.
    */
-  function detectDomainFromJd(textOrUrl, optionalTitle = '', optionalFileName = '') {
-    if (window.RFSv3Bridge) {
-      try {
-        const isUrl = /^\s*https?:\/\//.test(textOrUrl || '');
-        return window.RFSv3Bridge.detectJd(isUrl ? '' : textOrUrl, optionalTitle, isUrl ? textOrUrl : '').legacyKey;
-      } catch (e) { console.warn('[RFS v3.1] JD detection fallback:', e); }
+  async function detectDomainFromJd(textOrUrl, optionalTitle = '', optionalFileName = '') {
+    if (!window.RFSv3Bridge || (!textOrUrl && !optionalTitle && !optionalFileName)) return null;
+    try {
+      const isUrl = /^\s*https?:\/\//.test(textOrUrl || '');
+      const det = await window.RFSv3Bridge.detectJd(isUrl ? '' : textOrUrl, optionalTitle, isUrl ? textOrUrl : '');
+      return det && det.legacyKey ? det.legacyKey : null;
+    } catch (e) {
+      console.warn('[RFS] JD detection unavailable:', e);
+      return null;
     }
-    if (!textOrUrl && !optionalTitle && !optionalFileName) return null;
-
-    const rawCombined = `${optionalTitle} ${optionalFileName} ${textOrUrl || ''}`;
-    // Normalize punctuation, hyphens, and slashes so URL slugs like 'product-manager' become 'product manager'
-    const normalized = rawCombined
-      .toLowerCase()
-      .replace(/[-_\\/:]+/g, ' ')
-      .replace(/\s+/g, ' ');
-
-    // Fast URL / Title slug matching for immediate high-confidence domain detection
-    const slugPatterns = [
-      { pattern: /\b(?:product\s*manager|associate\s*product\s*manager|apm|product\s*owner|head\s*of\s*product|technical\s*product\s*manager)\b/i, domain: 'product', weight: 20 },
-      { pattern: /\b(?:management\s*consultant|strategy\s*consultant|associate\s*consultant|engagement\s*manager|consulting\s*analyst|mckinsey|bcg|bain)\b/i, domain: 'consulting', weight: 20 },
-      { pattern: /\b(?:investment\s*bank(?:er|ing)|equity\s*research|financial\s*analyst|portfolio\s*manager|corporate\s*finance|wealth\s*management|credit\s*risk)\b/i, domain: 'finance', weight: 20 },
-      { pattern: /\b(?:brand\s*manager|product\s*marketing|growth\s*marketing|digital\s*marketing|marketing\s*manager|content\s*marketing)\b/i, domain: 'marketing', weight: 20 },
-      { pattern: /\b(?:b2b\s*sales|account\s*executive|business\s*development|sales\s*manager|enterprise\s*sales|key\s*account)\b/i, domain: 'sales', weight: 20 },
-      { pattern: /\b(?:supply\s*chain|operations\s*manager|procurement|logistics|warehouse|operations\s*executive)\b/i, domain: 'operations', weight: 20 },
-      { pattern: /\b(?:data\s*scientist|data\s*analyst|business\s*analytics|bi\s*analyst|analytics\s*manager|machine\s*learning)\b/i, domain: 'analytics', weight: 20 },
-      { pattern: /\b(?:hr\s*business\s*partner|hrbp|talent\s*acquisition|human\s*resources|recruiter|people\s*operations)\b/i, domain: 'hr', weight: 20 },
-      { pattern: /\b(?:general\s*management|management\s*trainee|chief\s*of\s*staff|program\s*manager)\b/i, domain: 'genman', weight: 20 }
-    ];
-
-    let bestDomain = null;
-    let maxScore = 0;
-    const scores = {};
-
-    for (const sp of slugPatterns) {
-      if (sp.pattern.test(normalized)) {
-        scores[sp.domain] = (scores[sp.domain] || 0) + sp.weight;
-      }
-    }
-
-    // Evaluate full competency vocabulary and word-bounded title keywords
-    for (const [key, meta] of Object.entries(DOMAIN_METADATA)) {
-      let score = scores[key] || 0;
-      const kwList = ROLE_KEYWORDS[key] || [];
-
-      for (const kw of kwList) {
-        if (kw.regex.test(normalized)) {
-          score += 3;
-        }
-      }
-
-      if (meta.titleKeywords) {
-        for (const tk of meta.titleKeywords) {
-          const re = new RegExp('\\b' + tk.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i');
-          if (re.test(normalized)) {
-            score += 6;
-          }
-        }
-      }
-
-      scores[key] = score;
-      if (score > maxScore) {
-        maxScore = score;
-        bestDomain = key;
-      }
-    }
-
-    // Minimum confidence floor of 6 points to avoid random false positives
-    return maxScore >= 6 ? bestDomain : null;
   }
-
-  const STRONG_ACTION_VERBS = [
-    "led", "spearheaded", "accelerated", "formulated", "streamlined", "orchestrated",
-    "designed", "executed", "delivered", "optimized", "boosted", "generated",
-    "automated", "structured", "negotiated", "cultivated", "piloted", "initiated",
-    "pioneered", "engineered", "achieved", "implemented", "expanded", "transformed",
-    "established", "analyzed", "built", "reduced", "increased", "maximized",
-    "championed", "directed", "integrated", "developed", "identified", "revamped",
-    "scaled", "spearhead", "accelerate", "formulate", "streamline", "orchestrate",
-    "design", "execute", "deliver", "optimize", "boost", "generate", "automate"
-  ];
-
-  const WEAK_PHRASES = [
-    { phrase: "responsible for", label: "Responsible for", fix: "Replace with direct active verb e.g. 'Executed', 'Led', 'Administered'" },
-    { phrase: "worked on", label: "Worked on", fix: "Replace with specific initiative verb e.g. 'Engineered', 'Analyzed', 'Constructed'" },
-    { phrase: "helped", label: "Helped", fix: "Replace with honest collaborative verb e.g. 'Supported', 'Co-led', 'Facilitated'" },
-    { phrase: "assisted with", label: "Assisted with", fix: "Replace with 'Collaborated with', 'Contributed to', 'Co-developed'" },
-    { phrase: "assisted", label: "Assisted", fix: "Replace with 'Supported' or specify exact analytical output" },
-    { phrase: "tasked with", label: "Tasked with", fix: "Reframe as ownership: 'Spearheaded', 'Directed', 'Managed'" },
-    { phrase: "handled", label: "Handled", fix: "Specify concrete scope: 'Managed', 'Resolved', 'Negotiated'" },
-    { phrase: "duties included", label: "Duties included", fix: "Remove job description phrasing; highlight measurable accomplishments" },
-    { phrase: "involved in", label: "Involved in", fix: "State exact contribution: 'Co-ordinated', 'Contributed', 'Spearheaded'" }
-  ];
 
   // Realistic Sample IIM Consulting MBA Resume
   const SAMPLE_MBA_RESUME = `RAHUL SHARMA
@@ -1578,858 +1301,8 @@ DESIRED QUALIFICATIONS & COMPETENCIES
   }
 
   // =========================================================================
-  // 4. Scoring Engine (Rule-based, 100 Points Total)
+  // 4. Scoring runs on the private scoring service (see rfs-client.js); no scoring logic ships to the browser.
   // =========================================================================
-
-  /**
-   * Extract individual bullet points and lines from resume text
-   */
-  function extractBullets(rawText) {
-    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const bullets = [];
-    const bulletPrefixRegex = /^[-•*–—▪▫\u2022\u2023\u25E6\u2043\u2219\u25AA\u25AB\u27A2\u279C\u25BA]|\b\d+[\.\)]\s*/;
-
-    for (const line of lines) {
-      const cleanLine = line.replace(bulletPrefixRegex, '').trim();
-      // Ignore header/contact lines (e.g. Email: ... | Mobile: ...)
-      if (/@|\+91\b|linkedin\.com/i.test(cleanLine) && (cleanLine.toLowerCase().includes('email') || cleanLine.toLowerCase().includes('mobile') || cleanLine.toLowerCase().includes('phone'))) {
-        continue;
-      }
-      // Bullet qualification: has at least 4 words and is not just a section heading
-      const words = cleanLine.split(/\s+/).filter(Boolean);
-      if (words.length >= 4) {
-        bullets.push({
-          raw: line,
-          clean: cleanLine,
-          words: words,
-          wordCount: words.length
-        });
-      }
-    }
-
-    return bullets;
-  }
-
-  /**
-   * Extract keywords from custom Job Description text
-   */
-  function extractKeywordsFromJd(jdText, targetRoleKey) {
-    const matched = [];
-    const seen = new Set();
-    const allVocab = [
-      ...ROLE_KEYWORDS.consulting,
-      ...ROLE_KEYWORDS.finance,
-      ...ROLE_KEYWORDS.marketing,
-      ...ROLE_KEYWORDS.product,
-      ...ROLE_KEYWORDS.operations,
-      ...ROLE_KEYWORDS.hr,
-      ...ROLE_KEYWORDS.analytics,
-      ...ROLE_KEYWORDS.genman
-    ];
-
-    for (const item of allVocab) {
-      if (item.regex.test(jdText) && !seen.has(item.name.toLowerCase())) {
-        matched.push(item);
-        seen.add(item.name.toLowerCase());
-      }
-    }
-
-    // Capitalized business terms & acronyms (e.g. MECE, DCF, GTM, KPI, P&L, SQL, ERP)
-    const termMatches = jdText.match(/\b[A-Z][A-Za-z0-9&/-]{1,10}\b/g) || [];
-    for (const term of termMatches) {
-      const cleanTerm = term.trim();
-      if (!['AND', 'THE', 'FOR', 'YOU', 'OUR', 'NOT', 'ARE', 'WITH', 'FROM', 'THIS', 'WILL'].includes(cleanTerm.toUpperCase()) && cleanTerm.length >= 3) {
-        if (!seen.has(cleanTerm.toLowerCase())) {
-          matched.push({
-            name: cleanTerm,
-            regex: new RegExp(`\\b${cleanTerm}\\b`, 'i')
-          });
-          seen.add(cleanTerm.toLowerCase());
-        }
-      }
-    }
-
-    // Top up to 18 using target role keywords
-    const fallbackList = ROLE_KEYWORDS[targetRoleKey] || ROLE_KEYWORDS.consulting;
-    for (const item of fallbackList) {
-      if (!seen.has(item.name.toLowerCase()) && matched.length < 18) {
-        matched.push(item);
-        seen.add(item.name.toLowerCase());
-      }
-    }
-
-    return matched.slice(0, 18);
-  }
-
-  /**
-   * Core Rule-Based Scoring Function
-   */
-  function scoreResume(text, numPages, targetRoleKey, customJdText = '') {
-    const cleanText = text.trim();
-    const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
-    const bullets = extractBullets(cleanText);
-    const totalBullets = bullets.length > 0 ? bullets.length : 1;
-
-    // --- Vector 1: Contact & LinkedIn (10 pts) ---
-    const emailMatch = cleanText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i);
-    const hasEmail = Boolean(emailMatch);
-
-    // Indian mobile: 10 digits starting with 6-9, with optional +91, 0, spaces or hyphens
-    const mobileMatch = cleanText.match(/(?:\+91[\s.-]?|91[\s.-]?|0)?[6-9]\d{4}[\s.-]?\d{5}\b/);
-    const hasMobile = Boolean(mobileMatch);
-
-    // LinkedIn profile
-    const linkedinMatch = cleanText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(?:in|pub)\/[a-zA-Z0-9_-]+|\blinkedin(?:\.com)?\b/i);
-    const hasLinkedIn = Boolean(linkedinMatch);
-
-    let contactScore = 0;
-    if (hasEmail) contactScore += 3;
-    if (hasMobile) contactScore += 3;
-    if (hasLinkedIn) contactScore += 4;
-
-    // --- Vector 2: Section Structure (15 pts) ---
-    const sections = {
-      education: { weight: 3, detected: /(?:^|\n|\b)(?:education|academic(?:s| qualifications| background)|scholastic achievements)(?::|\b|\n)/i.test(cleanText) },
-      experience: { weight: 3, detected: /(?:^|\n|\b)(?:experience|work experience|professional experience|employment history|internship(?:s)?|summer internship)(?::|\b|\n)/i.test(cleanText) },
-      projects: { weight: 2, detected: /(?:^|\n|\b)(?:projects|academic projects|key projects|capstone|live projects)(?::|\b|\n)/i.test(cleanText) },
-      achievements: { weight: 2, detected: /(?:^|\n|\b)(?:achievements|honors|awards|accomplishments|accolades)(?::|\b|\n)/i.test(cleanText) },
-      por: { weight: 2, detected: /(?:^|\n|\b)(?:positions? of responsibility|por|leadership roles?|responsibilities|extracurricular leadership)(?::|\b|\n)/i.test(cleanText) },
-      skills: { weight: 2, detected: /(?:^|\n|\b)(?:skills|technical skills|core competencies|key skills|areas of expertise|competencies)(?::|\b|\n)/i.test(cleanText) },
-      certifications: { weight: 1, detected: /(?:^|\n|\b)(?:certifications?|certificates?|licenses?|courses?)(?::|\b|\n)/i.test(cleanText) }
-    };
-
-    let sectionScore = 0;
-    const detectedSectionsList = [];
-    const missingSectionsList = [];
-    const sectionNameMap = {
-      education: 'Education',
-      experience: 'Work Experience',
-      projects: 'Projects / Capstones',
-      achievements: 'Scholastic Achievements / Awards',
-      por: 'Positions of Responsibility',
-      skills: 'Skills & Tools',
-      certifications: 'Certifications'
-    };
-
-    for (const key in sections) {
-      if (sections[key].detected) {
-        sectionScore += sections[key].weight;
-        detectedSectionsList.push(sectionNameMap[key] || key);
-      } else {
-        missingSectionsList.push(sectionNameMap[key] || key);
-      }
-    }
-
-    const contactDetails = {
-      hasEmail,
-      email: emailMatch ? emailMatch[0] : null,
-      hasMobile,
-      mobile: mobileMatch ? mobileMatch[0] : null,
-      hasLinkedIn,
-      linkedin: linkedinMatch ? linkedinMatch[0] : null
-    };
-
-    // --- Vector 3: Quantified Impact (20 pts) ---
-    // Metric patterns: %, Rs/INR/$, numbers (ignoring isolated 4-digit years), lakh, crore, million, k
-    const yearPattern = /\b(?:19|20)\d{2}\b/g;
-    const metricRegex = /(?:%|\bRs\.?\b|\bINR\b|₹|\$|€|£|\blakh(?:s)?\b|\blac(?:s)?\b|\bcrore(?:s)?\b|\bcr\b|\bmillion\b|\bmn\b|\bbillion\b|\bbn\b|\bk\b|\b\d+(?:,\d+)*(?:\.\d+)?\b)/i;
-    const quantifiedBullets = [];
-    const unquantifiedBullets = [];
-
-    for (const b of bullets) {
-      // Remove years to test for true metrics
-      const textNoYears = b.clean.replace(yearPattern, '');
-      const hasMetric = metricRegex.test(textNoYears);
-      if (hasMetric) {
-        quantifiedBullets.push(b);
-      } else {
-        unquantifiedBullets.push(b);
-      }
-    }
-
-    const quantifiedBulletsCount = quantifiedBullets.length;
-    const quantShare = quantifiedBulletsCount / totalBullets;
-    // Full marks at 50%
-    const quantifiedScore = Math.min(20, Math.round((quantShare / 0.50) * 20));
-
-    // --- Vector 4: Action Verbs vs Weak Phrases (10 pts) ---
-    const strongVerbBullets = [];
-    const foundStrongVerbs = [];
-    for (const b of bullets) {
-      const firstWord = (b.words[0] || '').toLowerCase().replace(/[^a-z]/g, '');
-      if (STRONG_ACTION_VERBS.includes(firstWord)) {
-        strongVerbBullets.push(b);
-        const capitalized = firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
-        if (!foundStrongVerbs.includes(capitalized)) {
-          foundStrongVerbs.push(capitalized);
-        }
-      }
-    }
-
-    const strongVerbBulletsCount = strongVerbBullets.length;
-    const strongVerbShare = strongVerbBulletsCount / totalBullets;
-    const baseActionScore = Math.min(10, Math.round((strongVerbShare / 0.60) * 10));
-
-    // Penalty for weak phrases (max -4)
-    let weakPhrasesFound = [];
-    const weakBulletsFound = [];
-    for (const wp of WEAK_PHRASES) {
-      const regex = new RegExp(`\\b${wp.phrase}\\b`, 'gi');
-      const matches = cleanText.match(regex);
-      if (matches) {
-        weakPhrasesFound.push({
-          phrase: wp.phrase,
-          label: wp.label,
-          count: matches.length,
-          fix: wp.fix
-        });
-      }
-    }
-
-    // Capture individual weak bullets for real suggestions
-    for (const b of bullets) {
-      for (const wp of WEAK_PHRASES) {
-        const regex = new RegExp(`\\b${wp.phrase}\\b`, 'i');
-        if (regex.test(b.clean)) {
-          weakBulletsFound.push({
-            bullet: b,
-            clean: b.clean,
-            matchedPhrase: wp.label,
-            fix: wp.fix
-          });
-          break;
-        }
-      }
-    }
-
-    const weakPenalty = Math.min(4, weakPhrasesFound.length);
-    const actionVerbsScore = Math.max(0, Math.min(10, baseActionScore - weakPenalty));
-
-    // --- Vector 5: Bullet Quality & Length (10 pts) ---
-    // Share of bullets with 10-30 words; full marks at 70%
-    let idealLengthBulletsCount = 0;
-    for (const b of bullets) {
-      if (b.wordCount >= 10 && b.wordCount <= 30) {
-        idealLengthBulletsCount++;
-      }
-    }
-    const idealLengthShare = idealLengthBulletsCount / totalBullets;
-    const bulletQualityScore = Math.min(10, Math.round((idealLengthShare / 0.70) * 10));
-
-    // --- Vector 6: Resume Length (10 pts) ---
-    // 1 page = 10, 2 pages = 5, more = 2
-    let estimatedPages = 1;
-    let lengthScore = 10;
-
-    if (numPages !== null && numPages !== undefined) {
-      estimatedPages = numPages;
-      if (numPages === 1) lengthScore = 10;
-      else if (numPages === 2) lengthScore = 5;
-      else lengthScore = 2;
-    } else {
-      // Estimate from word count
-      if (wordCount <= 450) {
-        estimatedPages = 1;
-        lengthScore = 10;
-      } else if (wordCount <= 900) {
-        estimatedPages = 2;
-        lengthScore = 5;
-      } else {
-        estimatedPages = Math.ceil(wordCount / 500);
-        lengthScore = 2;
-      }
-    }
-
-    // --- Vector 7: Role-Keyword Match (15 pts) ---
-    let roleKeywordList;
-    let isCustomJd = false;
-
-    if (customJdText && customJdText.trim().split(/\s+/).filter(Boolean).length >= 12) {
-      roleKeywordList = extractKeywordsFromJd(customJdText, targetRoleKey);
-      isCustomJd = true;
-    } else {
-      roleKeywordList = ROLE_KEYWORDS[targetRoleKey] || ROLE_KEYWORDS.consulting;
-    }
-
-    const detectedKeywords = [];
-    const missingKeywords = [];
-
-    for (const kw of roleKeywordList) {
-      if (kw.regex.test(cleanText)) {
-        detectedKeywords.push(kw.name);
-      } else {
-        missingKeywords.push(kw.name);
-      }
-    }
-
-    // Full marks at 50% matched (9/18)
-    const roleMatchRatio = detectedKeywords.length / roleKeywordList.length;
-    const roleKeywordScore = Math.min(15, Math.round((detectedKeywords.length / 9) * 15));
-
-    // --- Vector 8: Formatting / ATS (10 pts) ---
-    let formatScore = 0;
-    // 150+ words (3 pts)
-    const hasEnoughWords = wordCount >= 150;
-    if (hasEnoughWords) formatScore += 3;
-
-    // Few fragment lines (2 pts)
-    const shortLines = bullets.filter(b => b.wordCount < 4).length;
-    const hasFewFragments = (shortLines / Math.max(1, bullets.length)) < 0.25;
-    if (hasFewFragments) formatScore += 2;
-
-    // No garbled characters (2 pts)
-    const garbledRegex = /[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/;
-    const hasNoGarble = !garbledRegex.test(cleanText);
-    if (hasNoGarble) formatScore += 2;
-
-    // 4+ standard headings found (2 pts)
-    let standardHeadingCount = 0;
-    for (const key in sections) {
-      if (sections[key].detected) standardHeadingCount++;
-    }
-    const hasStandardHeadings = standardHeadingCount >= 4;
-    if (hasStandardHeadings) formatScore += 2;
-
-    // Consistent dates (1 pt)
-    const dateMatch = cleanText.match(/\b(?:19|20)\d{2}\b/);
-    const hasDates = Boolean(dateMatch);
-    if (hasDates) formatScore += 1;
-
-    // Total Overall Score
-    const totalScore = contactScore + sectionScore + quantifiedScore + actionVerbsScore +
-      bulletQualityScore + lengthScore + roleKeywordScore + formatScore;
-
-    // Determine Band
-    // Rule: 75+ Strong ONLY if role-keyword score is at least 5/15!
-    let band = 'needs-work';
-    let bandLabel = 'Needs Work';
-    let bandDesc = 'Significant development required across structure, metrics, and role keywords prior to corporate shortlisting.';
-
-    if (totalScore >= 75) {
-      if (roleKeywordScore >= 5) {
-        band = 'strong';
-        bandLabel = 'Strong';
-        bandDesc = 'High resume fit profile. Well-quantified impact, clean formatting, and solid alignment with recruiter expectations.';
-      } else {
-        // Capped at Moderate due to role keyword requirement
-        band = 'moderate';
-        bandLabel = 'Moderate';
-        bandDesc = 'Overall score meets the 75-point threshold, but domain keyword relevance is below the consulting/corporate benchmark (minimum 5/15 required for Strong rating).';
-      }
-    } else if (totalScore >= 55) {
-      band = 'moderate';
-      bandLabel = 'Moderate';
-      bandDesc = 'Good foundation with clear potential. Prioritize the recommendations below to unlock competitive shortlisting for marquee firms.';
-    }
-
-    // Determine Strengths (dimensions scoring >= 80% of max weight)
-    const dimensions = [
-      { id: 'contact', name: 'Contact & LinkedIn', score: contactScore, max: 10, loss: 10 - contactScore },
-      { id: 'structure', name: 'Section Structure', score: sectionScore, max: 15, loss: 15 - sectionScore },
-      { id: 'quantified', name: 'Quantified Impact', score: quantifiedScore, max: 20, loss: 20 - quantifiedScore },
-      { id: 'verbs', name: 'Action Verbs vs Weak Phrases', score: actionVerbsScore, max: 10, loss: 10 - actionVerbsScore },
-      { id: 'quality', name: 'Bullet Quality & Length', score: bulletQualityScore, max: 10, loss: 10 - bulletQualityScore },
-      { id: 'length', name: 'Resume Length', score: lengthScore, max: 10, loss: 10 - lengthScore },
-      { id: 'keywords', name: 'Role-Keyword Match', score: roleKeywordScore, max: 15, loss: 15 - roleKeywordScore },
-      { id: 'ats', name: 'Formatting & ATS Compliance', score: formatScore, max: 10, loss: 10 - formatScore }
-    ];
-
-    const strengths = [];
-    for (const d of dimensions) {
-      if (d.score >= Math.round(d.max * 0.8)) {
-        strengths.push(d);
-      }
-    }
-
-    // Ranked Priority Fixes (Ranked Priority 01-04 by points lost)
-    const sortedFixes = [...dimensions]
-      .filter(d => d.loss > 0)
-      .sort((a, b) => b.loss - a.loss);
-
-    const priorityFixes = sortedFixes.slice(0, 4).map((fix, idx) => {
-      let advice = "";
-      switch (fix.id) {
-        case 'quantified':
-          if (unquantifiedBullets.length > 0) {
-            const sampleUnquant = unquantifiedBullets[0].clean;
-            const quoteText = sampleUnquant.length > 85 ? sampleUnquant.slice(0, 85) + '...' : sampleUnquant;
-            advice = `Currently, only ${Math.round(quantShare * 100)}% of your bullets include metrics. For instance, your bullet: <span class="fix-quote">&ldquo;${escapeHtml(quoteText)}&rdquo;</span> lacks commercial magnitude. Re-anchor with explicit figures (e.g. <span class="highlight-placeholder">[X% cycle reduction / ₹Y Lakh revenue]</span>) to prove tangible value.`;
-          } else {
-            advice = `Currently, only ${Math.round(quantShare * 100)}% of your bullets include metrics. Target 50%+ bullets with quantified outcomes (e.g. '₹15 Crore revenue', '24% cycle time reduction', '180 bps margin expansion').`;
-          }
-          break;
-
-        case 'verbs':
-          if (weakBulletsFound.length > 0) {
-            const wb = weakBulletsFound[0];
-            const quoteText = wb.clean.length > 85 ? wb.clean.slice(0, 85) + '...' : wb.clean;
-            advice = `Passive phrasing detected in your bullet: <span class="fix-quote">&ldquo;${escapeHtml(quoteText)}&rdquo;</span>. Replace passive phrases like <em>"${escapeHtml(wb.matchedPhrase)}"</em> with assertive verbs such as 'Spearheaded', 'Engineered', or 'Structured' to project ownership.`;
-          } else {
-            advice = `Only ${Math.round(strongVerbShare * 100)}% of bullets begin with power verbs. Upgrade opening verbs across your work experience to decisive verbs like 'Orchestrated', 'Optimized', or 'Negotiated'.`;
-          }
-          break;
-
-        case 'keywords':
-          const targetMeta = DOMAIN_METADATA[targetRoleKey] || DOMAIN_METADATA.consulting;
-          advice = `You matched ${detectedKeywords.length} of ${roleKeywordList.length} competencies for ${escapeHtml(targetMeta.shortLabel)}. Infuse missing core competencies such as <strong>${missingKeywords.slice(0, 3).join(', ')}</strong> directly into your project descriptions and work experience bullets.`;
-          break;
-
-        case 'structure':
-          const missingSec = [];
-          if (!sections.por.detected) missingSec.push("Positions of Responsibility");
-          if (!sections.achievements.detected) missingSec.push("Achievements / Awards");
-          if (!sections.skills.detected) missingSec.push("Skills / Tools");
-          if (!sections.projects.detected) missingSec.push("Projects");
-          if (!sections.certifications.detected) missingSec.push("Certifications");
-          advice = `Missing or non-standard section titles detected: <strong>${missingSec.slice(0, 3).join(', ') || 'standard recruiter sections'}</strong>. Placement committee ATS filters require standard demarcations to award full structural points.`;
-          break;
-
-        case 'length':
-          advice = `Your resume spans an estimated ${estimatedPages} page(s) (${wordCount} words). Top management consulting and corporate recruiters in India strictly favor a disciplined single-page resume format. Trim secondary bullets to fit exactly 1 page.`;
-          break;
-
-        case 'quality':
-          advice = `Only ${Math.round(idealLengthShare * 100)}% of your bullets fall into the optimal 10–30 word consulting standard. Condense run-on lines exceeding 35 words and expand brief sentence fragments.`;
-          break;
-
-        case 'contact':
-          const missingContact = [];
-          if (!hasEmail) missingContact.push("Professional Email");
-          if (!hasMobile) missingContact.push("Indian Mobile (+91)");
-          if (!hasLinkedIn) missingContact.push("Customized LinkedIn URL");
-          advice = `Ensure complete recruiter contact information at the top: add your <strong>${missingContact.join(', ')}</strong>.`;
-          break;
-
-        case 'ats':
-          advice = `ATS compatibility score is ${fix.score}/10. Eliminate non-standard symbols or complex tables, maintain uniform reverse-chronological dates, and ensure clean OCR readability.`;
-          break;
-      }
-
-      let impactLevel = 'low';
-      let impactLabel = 'Low Impact';
-      if (fix.loss >= 5) {
-        impactLevel = 'high';
-        impactLabel = 'High Impact';
-      } else if (fix.loss >= 3) {
-        impactLevel = 'medium';
-        impactLabel = 'Medium Impact';
-      } else {
-        impactLevel = 'low';
-        impactLabel = 'Low Impact';
-      }
-
-      return {
-        priorityNum: `Priority 0${idx + 1}`,
-        dimensionName: fix.name,
-        impactLevel: impactLevel,
-        impactLabel: impactLabel,
-        advice: advice
-      };
-    });
-
-    // Cross-Domain Suitability Meter across all domains
-    const domainSuitability = calculateDomainSuitability(text, targetRoleKey);
-
-    // Bullet Rewrites based directly on user's uploaded resume (no canned examples)
-    const rewrites = generateBulletRewrites(bullets, cleanText, targetRoleKey, customJdText);
-
-    return {
-      totalScore,
-      band,
-      bandLabel,
-      bandDesc,
-      dimensions,
-      strengths,
-      priorityFixes,
-      roleKeywordScore,
-      detectedKeywords,
-      missingKeywords,
-      roleKeywordList,
-      isCustomJd,
-      domainSuitability,
-      rewrites,
-      contactDetails,
-      detectedSectionsList,
-      missingSectionsList,
-      quantifiedBullets,
-      unquantifiedBullets,
-      foundStrongVerbs,
-      weakBulletsFound,
-      stats: {
-        wordCount,
-        bulletCount: bullets.length,
-        quantShare: Math.round(quantShare * 100),
-        idealLengthPct: Math.round(idealLengthShare * 100),
-        strongVerbShare: Math.round(strongVerbShare * 100),
-        estimatedPages,
-        jdWordCount: customJdText ? customJdText.trim().split(/\s+/).filter(Boolean).length : 0
-      }
-    };
-  }
-
-  /**
-   * Intelligently generate 3 high-impact Before/After rewrites based 100% on the candidate's actual resume text
-   * Elevates each bullet using top-tier recruiter benchmarks and metrics for the target domain / JD.
-   */
-  function generateBulletRewrites(bullets, cleanText, roleKey, customJdText = '') {
-    const rewrites = [];
-    const roleMeta = DOMAIN_METADATA[roleKey] || DOMAIN_METADATA.consulting;
-
-    // Step 1: Collect Candidate Bullets directly from resume
-    let candidateBullets = [];
-    if (bullets && bullets.length > 0) {
-      candidateBullets = [...bullets];
-    } else {
-      // User entered paragraph / unstructured resume without bullet characters
-      const sentences = cleanText
-        .split(/(?<=[.!?])\s+|\n+/)
-        .map(s => s.trim())
-        .filter(s => s.length >= 25 && s.split(/\s+/).length >= 5);
-      candidateBullets = sentences.map(s => ({
-        raw: s,
-        clean: s,
-        words: s.split(/\s+/),
-        wordCount: s.split(/\s+/).length
-      }));
-    }
-
-    if (candidateBullets.length === 0) {
-      return [];
-    }
-
-    // Weak phrase matcher regex
-    const weakRegex = /\b(responsible for|worked on|helped with|helped|assisted with|assisted|tasked with|handled|duties included|involved in|part of|participated in|contributed to|managed|served as|supported|coordinated with|acted as|worked as)\b/i;
-    const yearPattern = /\b(?:19|20)\d{2}\b/g;
-    const metricRegex = /(?:%|\bRs\.?\b|\bINR\b|₹|\$|€|£|\blakh(?:s)?\b|\blac(?:s)?\b|\bcrore(?:s)?\b|\bcr\b|\bmillion\b|\bmn\b|\bbillion\b|\bbn\b|\bk\b|\b\d+(?:,\d+)*(?:\.\d+)?\b)/i;
-
-    // Step 2: Score candidate bullets by need for rewrite
-    const scoredCandidates = candidateBullets.map(b => {
-      let needScore = 0;
-      let reasons = [];
-      const hasWeak = weakRegex.test(b.clean);
-      const textNoYears = b.clean.replace(yearPattern, '');
-      const hasMetric = metricRegex.test(textNoYears);
-      const firstWord = (b.words[0] || '').toLowerCase().replace(/[^a-z]/g, '');
-      const hasPowerVerb = STRONG_ACTION_VERBS.includes(firstWord);
-
-      if (hasWeak) {
-        needScore += 50;
-        reasons.push('weak_phrase');
-      }
-      if (!hasMetric) {
-        needScore += 30;
-        reasons.push('unquantified');
-      }
-      if (!hasPowerVerb) {
-        needScore += 20;
-        reasons.push('weak_verb');
-      }
-      if (b.wordCount < 10 || b.wordCount > 32) {
-        needScore += 10;
-        reasons.push('length');
-      }
-
-      return {
-        bullet: b,
-        needScore,
-        reasons,
-        hasWeak,
-        hasMetric,
-        hasPowerVerb
-      };
-    });
-
-    // Sort descending by needScore
-    scoredCandidates.sort((a, b) => b.needScore - a.needScore);
-
-    // Pick up to 3 distinct candidate bullets
-    const selected = [];
-    const seenTexts = new Set();
-    for (const sc of scoredCandidates) {
-      if (selected.length >= 3) break;
-      const normalized = sc.bullet.clean.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (!seenTexts.has(normalized)) {
-        seenTexts.add(normalized);
-        selected.push(sc);
-      }
-    }
-
-    // Step 3: Domain-specific benchmark templates and power verbs
-    const domainBenchmarks = {
-      consulting: {
-        verbs: ["Spearheaded", "Formulated", "Structured", "Engineered", "Synthesized", "Streamlined", "Benchmarked", "Restructured"],
-        metricTemplates: [
-          ", cutting cycle turnaround time by <span class=\"highlight-placeholder\">[32% / ₹24 Lakh]</span> across business units.",
-          ", delivering an annual EBITDA enhancement of <span class=\"highlight-placeholder\">[₹18.5 Crore / 14% margin]</span>.",
-          ", unlocking <span class=\"highlight-placeholder\">[22% CAGR / ₹40 Crore]</span> addressable market expansion."
-        ]
-      },
-      finance: {
-        verbs: ["Constructed", "Modeled", "Appraised", "Engineered", "Evaluated", "Optimized", "Structured", "Synthesized"],
-        metricTemplates: [
-          ", identifying <span class=\"highlight-placeholder\">[₹120 Crore]</span> in M&amp;A synergy value and sensitivity upside.",
-          ", optimizing portfolio working capital release by <span class=\"highlight-placeholder\">[₹14.5 Crore / 180 bps]</span>.",
-          ", evaluating DCF scenarios across 45+ asset classes, mitigating downside risk by <span class=\"highlight-placeholder\">[15%]</span>."
-        ]
-      },
-      marketing: {
-        verbs: ["Orchestrated", "Scaled", "Accelerated", "Pioneered", "Optimized", "Formulated", "Architected"],
-        metricTemplates: [
-          ", reducing blended Customer Acquisition Cost (CAC) by <span class=\"highlight-placeholder\">[28%]</span> while scaling LTV by <span class=\"highlight-placeholder\">[1.8x]</span>.",
-          ", delivering <span class=\"highlight-placeholder\">[₹3.2 Crore]</span> in incremental annualized pipeline via full-funnel GTM.",
-          ", lifting conversion funnel throughput by <span class=\"highlight-placeholder\">[34% / 420 bps]</span> across 4 digital channels."
-        ]
-      },
-      sales: {
-        verbs: ["Negotiated", "Secured", "Expanded", "Generated", "Acquired", "Closed", "Cultivated"],
-        metricTemplates: [
-          ", securing <span class=\"highlight-placeholder\">[₹12.5 Crore]</span> in enterprise contract value at <span class=\"highlight-placeholder\">[124%]</span> quota attainment.",
-          ", expanding Tier-1 key account ARR by <span class=\"highlight-placeholder\">[35% / ₹4.8 Crore]</span> through cross-sell positioning.",
-          ", accelerating enterprise deal sales cycle velocity by <span class=\"highlight-placeholder\">[40 days]</span>."
-        ]
-      },
-      product: {
-        verbs: ["Architected", "Prioritized", "Delivered", "Launched", "Iterated", "Engineered", "Scaled"],
-        metricTemplates: [
-          ", driving <span class=\"highlight-placeholder\">[42%]</span> user adoption and reducing onboarding drop-off by <span class=\"highlight-placeholder\">[26%]</span>.",
-          ", accelerating sprint feature velocity by <span class=\"highlight-placeholder\">[30%]</span> while boosting day-30 user retention by <span class=\"highlight-placeholder\">[18%]</span>.",
-          ", lifting North Star metric engagement by <span class=\"highlight-placeholder\">[35%]</span> across 250k+ monthly active users."
-        ]
-      },
-      operations: {
-        verbs: ["Re-engineered", "Streamlined", "Optimized", "Standardized", "Automated", "Audited", "Reduced"],
-        metricTemplates: [
-          ", reducing operational turnaround time (TAT) by <span class=\"highlight-placeholder\">[36%]</span> and defect rates to <span class=\"highlight-placeholder\">[&lt;0.5%]</span>.",
-          ", delivering <span class=\"highlight-placeholder\">[₹8.4 Crore]</span> in recurring annual supply chain cost efficiencies.",
-          ", improving warehouse inventory turnover by <span class=\"highlight-placeholder\">[45%]</span> across regional hubs."
-        ]
-      },
-      analytics: {
-        verbs: ["Engineered", "Modeled", "Automated", "Synthesized", "Extracted", "Forecasted", "Deployed"],
-        metricTemplates: [
-          ", boosting predictive model accuracy to <span class=\"highlight-placeholder\">[92.4%]</span> and saving <span class=\"highlight-placeholder\">[22 hours]</span> of manual analysis weekly.",
-          ", unlocking <span class=\"highlight-placeholder\">[₹6.2 Crore]</span> in cost savings via automated cohort churn detection.",
-          ", deploying executive Tableau/Power BI dashboards adopted by <span class=\"highlight-placeholder\">[40+]</span> senior decision-makers."
-        ]
-      },
-      genman: {
-        verbs: ["Orchestrated", "Directed", "Transformed", "Consolidated", "Spearheaded", "Governed", "Scaled"],
-        metricTemplates: [
-          ", expanding business unit operating margins by <span class=\"highlight-placeholder\">[240 bps / ₹16 Crore]</span> across 4 verticals.",
-          ", governing cross-functional project execution of <span class=\"highlight-placeholder\">[₹85 Crore]</span> budget with zero milestone slippage.",
-          ", accelerating strategic 3-year growth roadmap delivery by <span class=\"highlight-placeholder\">[6 months]</span>."
-        ]
-      },
-      hr: {
-        verbs: ["Instituted", "Revamped", "Benchmarked", "Engineered", "Restructured", "Spearheaded", "Transformed"],
-        metricTemplates: [
-          ", reducing annualized high-performer attrition by <span class=\"highlight-placeholder\">[22%]</span> while lifting engagement scores by <span class=\"highlight-placeholder\">[18 points]</span>.",
-          ", compressing campus recruitment TAT by <span class=\"highlight-placeholder\">[35%]</span> across Day-0 hiring drives.",
-          ", standardizing competency rubrics across <span class=\"highlight-placeholder\">[1,200+]</span> employees nationwide."
-        ]
-      }
-    };
-
-    const benchmark = domainBenchmarks[roleKey] || domainBenchmarks.consulting;
-
-    // Step 4: Transform each selected candidate bullet into After rewrite
-    for (let i = 0; i < selected.length; i++) {
-      const sc = selected[i];
-      const orig = sc.bullet.clean;
-      let cleaned = orig.replace(/^[-•*–—▪▫\u2022\u2023\u25E6\u2043\u2219\u25AA\u25AB\u27A2\u279C\u25BA]|\b\d+[\.\)]\s*/, '').trim();
-
-      // Check for leading weak phrases
-      let matchedWeak = null;
-      for (const wp of WEAK_PHRASES) {
-        const regex = new RegExp(`^${wp.phrase}\\s+`, 'i');
-        if (regex.test(cleaned)) {
-          matchedWeak = wp.label;
-          cleaned = cleaned.replace(regex, '').trim();
-          break;
-        }
-      }
-
-      // Check gerund or verb opener in cleaned text
-      let afterVerb = benchmark.verbs[i % benchmark.verbs.length];
-      let transformedBody = cleaned;
-
-      const gerundMap = {
-        'reviewing': 'Reviewed and restructured',
-        'managing': 'Directed and scaled',
-        'leading': 'Spearheaded and directed',
-        'analyzing': 'Analyzed and benchmarked',
-        'developing': 'Formulated and launched',
-        'conducting': 'Executed end-to-end',
-        'building': 'Engineered and established',
-        'creating': 'Architected and built',
-        'handling': 'Managed and optimized',
-        'preparing': 'Constructed and presented',
-        'designing': 'Designed and operationalized',
-        'optimizing': 'Streamlined and optimized',
-        'evaluating': 'Appraised and benchmarked',
-        'implementing': 'Implemented and scaled',
-        'monitoring': 'Standardized and tracked',
-        'identifying': 'Identified and captured'
-      };
-
-      // Strip leading role/title labels if present (e.g. "Member, Placement Committee (Junior): Managed..." or "Digital Strategy: Designed...")
-      if (/^[^:]{3,60}:\s*/.test(cleaned)) {
-        cleaned = cleaned.replace(/^[^:]{3,60}:\s*/, '').trim();
-      }
-
-      const firstCleanWord = (cleaned.split(/\s+/)[0] || '').toLowerCase();
-      if (gerundMap[firstCleanWord]) {
-        afterVerb = gerundMap[firstCleanWord];
-        transformedBody = cleaned.replace(new RegExp(`^${firstCleanWord}\\s+`, 'i'), '').trim();
-      } else if (STRONG_ACTION_VERBS.includes(firstCleanWord)) {
-        afterVerb = benchmark.verbs[i % benchmark.verbs.length];
-        transformedBody = cleaned.replace(new RegExp(`^${firstCleanWord}\\s+`, 'i'), '').trim();
-      } else {
-        transformedBody = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
-      }
-
-      // Remove existing trailing punctuation
-      transformedBody = transformedBody.replace(/[.,;:\s]+$/, '');
-
-      // Check if candidate already had a true commercial outcome KPI in their bullet
-      const textNoYears = transformedBody.replace(yearPattern, '');
-      const commercialKpiRegex = /(?:%|\bRs\.?\b|\bINR\b|₹|\$|€|£|\blakh(?:s)?\b|\blac(?:s)?\b|\bcrore(?:s)?\b|\bcr\b|\bmillion\b|\bmn\b|\bbps\b|\bcagr\b)/i;
-      const hasCommercialKpi = commercialKpiRegex.test(textNoYears);
-
-      let metricClause = "";
-      if (!hasCommercialKpi) {
-        metricClause = benchmark.metricTemplates[i % benchmark.metricTemplates.length];
-      } else {
-        metricClause = '.';
-      }
-
-      const afterText = `${afterVerb} ${transformedBody}${metricClause}`;
-
-      let rationale = "";
-      if (matchedWeak) {
-        rationale = `Eliminated passive '${matchedWeak}' phrasing from your resume; elevated with active ${roleMeta.shortLabel} recruiter leadership verb ('${afterVerb}') and concrete outcome quantification.`;
-      } else if (!hasCommercialKpi) {
-        rationale = `Converted descriptive activity from your resume into measurable commercial impact by injecting recruiter-calibrated outcome metrics and domain action phrasing.`;
-      } else {
-        rationale = `Re-anchored your bullet with assertive executive ownership and standardized recruiter syntax benchmarked against top ${roleMeta.shortLabel} shortlists.`;
-      }
-
-      rewrites.push({
-        before: orig,
-        after: afterText,
-        rationale: rationale
-      });
-    }
-
-    return rewrites;
-  }
-
-  /**
-   * Cross-Domain Suitability Analysis across all marquee recruitment verticals
-   * Uses word-bounded matching and explicit role title signals to guarantee accurate domain ranking
-   */
-  function calculateDomainSuitability(text, targetRoleKey) {
-    const lower = text.toLowerCase();
-    const results = [];
-
-    for (const [key, meta] of Object.entries(DOMAIN_METADATA)) {
-      const kwList = ROLE_KEYWORDS[key] || [];
-      const matchedKw = [];
-      for (const kw of kwList) {
-        if (kw.regex.test(lower)) {
-          matchedKw.push(kw.name);
-        }
-      }
-
-      // Word-bounded title keyword evaluation
-      let titleMatchCount = 0;
-      if (meta.titleKeywords) {
-        for (const tk of meta.titleKeywords) {
-          const re = new RegExp('\\b' + tk.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b', 'i');
-          if (re.test(lower)) titleMatchCount++;
-        }
-      }
-
-      // High-priority role headline / designated experience bonus (+25)
-      let primaryTitleBonus = 0;
-      if (key === 'product') {
-        if (/\b(?:product\s*manager|associate\s*product\s*manager|apm|product\s*owner|head\s*of\s*product|vp\s*product|product\s*lead|technical\s*product\s*manager)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'consulting') {
-        if (/\b(?:management\s*consultant|strategy\s*consultant|associate\s*consultant|engagement\s*manager|consulting\s*analyst)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'finance') {
-        if (/\b(?:investment\s*bank(?:er|ing)|equity\s*research\s*analyst|financial\s*analyst|portfolio\s*manager|wealth\s*manager)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'marketing') {
-        if (/\b(?:brand\s*manager|product\s*marketing\s*manager|growth\s*marketer|digital\s*marketing\s*manager)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'operations') {
-        if (/\b(?:supply\s*chain\s*manager|operations\s*manager|procurement\s*manager|logistics\s*manager)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'analytics') {
-        if (/\b(?:data\s*scientist|data\s*analyst|business\s*intelligence\s*analyst|bi\s*analyst)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'sales') {
-        if (/\b(?:account\s*executive|b2b\s*sales\s*manager|business\s*development\s*manager|key\s*account\s*manager)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      } else if (key === 'hr') {
-        if (/\b(?:hr\s*business\s*partner|hrbp|talent\s*acquisition\s*manager|people\s*operations\s*manager)\b/i.test(lower)) {
-          primaryTitleBonus = 25;
-        }
-      }
-
-      // Keyword score: proportional to domain competencies matched (up to 55 pts)
-      const kwScore = (matchedKw.length / Math.max(1, kwList.length)) * 55;
-      const titleScore = Math.min(18, titleMatchCount * 6);
-      let rawScore = Math.round(kwScore + titleScore + primaryTitleBonus + 10);
-      rawScore = Math.max(20, Math.min(98, rawScore));
-
-      let fitTier = 'developing';
-      let fitLabel = 'Developing Fit';
-      if (rawScore >= 70) {
-        fitTier = 'strong';
-        fitLabel = 'Strong Fit';
-      } else if (rawScore >= 45) {
-        fitTier = 'moderate';
-        fitLabel = 'Moderate Fit';
-      } else {
-        fitTier = 'developing';
-        fitLabel = 'Developing Fit';
-      }
-
-      results.push({
-        key,
-        label: meta.label,
-        shortLabel: meta.shortLabel,
-        icon: meta.icon,
-        score: rawScore,
-        fitTier,
-        fitLabel,
-        matchedCount: matchedKw.length,
-        totalKeywords: kwList.length,
-        topSignals: matchedKw.slice(0, 4),
-        isTarget: key === targetRoleKey
-      });
-    }
-
-    // Sort descending by score
-    results.sort((a, b) => b.score - a.score);
-
-    const highest = results[0];
-    return {
-      domains: results,
-      highestDomain: highest,
-      targetDomainKey: targetRoleKey
-    };
-  }
 
   // =========================================================================
   // 5. Render Diagnostic Results
@@ -3075,7 +1948,7 @@ DESIRED QUALIFICATIONS & COMPETENCIES
 
       // 3. Highlight & Calibrate Target Domain based on JD text / URL (Rectifies Consulting default bias)
       if (state.jdTab !== 'domain' && (jdTextToAnalyze || state.jdUrl)) {
-        const detectedDomain = detectDomainFromJd(jdTextToAnalyze || state.jdUrl, jdCustomTitle, state.jdFile?.name);
+        const detectedDomain = await detectDomainFromJd(jdTextToAnalyze || state.jdUrl, jdCustomTitle, state.jdFile?.name);
         if (detectedDomain) {
           state.targetRole = detectedDomain;
           const roleSelect = document.getElementById('targetRoleSelect');
@@ -3096,7 +1969,7 @@ DESIRED QUALIFICATIONS & COMPETENCIES
             if (dObj) domainOverride = dObj.code;
           }
         }
-        diagnosticResult = window.RFSv3Bridge.score({
+        diagnosticResult = await window.RFSv3Bridge.score({
           text: textToAnalyze, numPages: numPages,
           candidateType: state.candidateType, institutionName: state.institutionName,
           jdTab: state.jdTab, jdObject: state.currentJdObject, jdText: jdTextToAnalyze,
@@ -3105,8 +1978,10 @@ DESIRED QUALIFICATIONS & COMPETENCIES
         });
         state.targetRole = diagnosticResult.targetRoleKey;
       } catch (e) {
-        console.warn('[RFS v3] falling back to legacy engine:', e);
-        diagnosticResult = scoreResume(textToAnalyze, numPages, state.targetRole, jdTextToAnalyze);
+        hideLoading();
+        console.warn('[RFS] scoring failed:', e);
+        showError('Scoring unavailable', (e && e.message) ? e.message : 'The scoring service could not be reached. Please try again.');
+        return;
       }
       hideLoading();
       renderResults(diagnosticResult);
@@ -3278,7 +2153,7 @@ DESIRED QUALIFICATIONS & COMPETENCIES
 
         // Automatically infer recruitment domain from uploaded JD content (not defaulting to Consulting)
         if (parsedJdText && parsedJdText.length > 20) {
-          const detected = detectDomainFromJd(parsedJdText, fileName, fileName);
+          const detected = await detectDomainFromJd(parsedJdText, fileName, fileName);
           if (detected) {
             state.targetRole = detected;
             const pasteRoleSelect = document.getElementById('targetRoleSelect');
@@ -3566,9 +2441,10 @@ DESIRED QUALIFICATIONS & COMPETENCIES
       }
       const job = await fetchJdFromLink(url);
       if (state.jdLinkFetchedUrl !== url) return;                       // the user changed the link meanwhile
-      const det = window.RFSv3Bridge ? window.RFSv3Bridge.detectJd(state.jdLinkText || url, state.jdLinkText ? state.jdLinkTitle : '', url) : null;
+      const det = window.RFSv3Bridge ? await window.RFSv3Bridge.detectJd(state.jdLinkText || url, state.jdLinkText ? state.jdLinkTitle : '', url).catch(function () { return null; }) : null;
+      if (state.jdLinkFetchedUrl !== url) return;
       const unclear = !!(det && det.askUser && !state.jdLinkText);                 // nothing readable: don't guess a domain
-      const detectedDomain = det ? det.legacyKey : detectDomainFromJd(state.jdLinkText || url, parsedTitle);
+      const detectedDomain = det ? det.legacyKey : await detectDomainFromJd(state.jdLinkText || url, parsedTitle);
       if (detectedDomain && !unclear) state.targetRole = detectedDomain;
       const domLabel = unclear ? 'not clear from the link yet' : det ? det.label : ((detectedDomain && DOMAIN_METADATA[detectedDomain]) ? DOMAIN_METADATA[detectedDomain].shortLabel : 'General');
       const shownTitle = state.jdLinkTitle || parsedTitle;
@@ -3727,10 +2603,10 @@ DESIRED QUALIFICATIONS & COMPETENCIES
     // JD Paste Text Area word count & Immediate Auto-Record
     const jdPasteTextInput = document.getElementById('jdPasteTextInput');
     let jdPasteDebounce = null;
-    function syncPastedJdDomain(text) {
+    async function syncPastedJdDomain(text) {
       if (!text || text.length < 40) return;
       if (window.RFSv3Bridge && typeof window.RFSv3Bridge.detectJd === 'function') {
-        const det = window.RFSv3Bridge.detectJd(text, '', '');
+        const det = await window.RFSv3Bridge.detectJd(text, '', '').catch(function () { return null; });
         if (det && det.name) {
           const pasteRoleSelect = document.getElementById('targetRoleSelect');
           if (pasteRoleSelect) {

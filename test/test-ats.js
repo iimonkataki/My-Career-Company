@@ -1,8 +1,8 @@
 /* Offline tests for the v3.3 ATS diagnostics module. Run: node test/test-ats.js */
 'use strict';
 const path = require('path'), fs = require('fs');
-const D = require(path.join(__dirname, '..', 'career-clinic-resume-checker', 'rfs-v3-bridge.js'));
-const E = require(path.join(__dirname, '..', 'career-clinic-resume-checker', 'fit-engine-v3.js'));
+const D = require(path.join(__dirname, '..', 'career-clinic-resume-checker', 'server', 'rfs-engine', 'rfs-v3-bridge.js'));
+const E = require(path.join(__dirname, '..', 'career-clinic-resume-checker', 'server', 'rfs-engine', 'fit-engine-v3.js'));
 E.init(require(path.join(__dirname, 'jd_library_v2.json')));
 const F = require(path.join(__dirname, 'fixtures.js'));
 const T = new Date(2026, 9, 28);

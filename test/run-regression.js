@@ -1,5 +1,5 @@
 /* node test/run-regression.js  — prints current-vs-v3 comparisons and checks the acceptance targets. */
-var E = require('../career-clinic-resume-checker/fit-engine-v3.js'), LEG = require('./legacy-actual.js'), lib = require('./jd_library_v2.json'), F = require('./fixtures.js');
+var E = require('../career-clinic-resume-checker/server/rfs-engine/fit-engine-v3.js'), LEG = require('./legacy-actual.js'), lib = require('./jd_library_v2.json'), F = require('./fixtures.js');
 E.init(lib);
 var TODAY = new Date(2026, 9, 22);
 function rec(id) { return lib.filter(function (r) { return r.id === id; })[0]; }

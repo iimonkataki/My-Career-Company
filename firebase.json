@@ -23,14 +23,40 @@
       "RFS_v3*/**",
       "unpack-rfs.js",
       "GetReferred_v2/**",
-      "GetReferred_v2_BUNDLE.txt",
-      "unpack-getreferred.cjs",
-      "GetReferred_v3_BUNDLE.txt",
-      "install-getreferred-v3.cjs",
-      "getreferred-v3-backup/**",
-      "GetReferred_v4_BUNDLE.txt",
-      "install-getreferred-v4.cjs",
-      "getreferred-v4-backup/**"
+      "**/*_BUNDLE.txt",
+      "**/*.zip",
+      "**/*.cjs",
+      "**/*.ps1",
+      "**/*.cmd",
+      "**/*.eml",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.tsbuildinfo",
+      "deploy-hosting.js",
+      "getreferred-v*-backup/**",
+      "career-clinic-resume-checker/server/**",
+      "career-clinic-resume-checker/src/**",
+      "career-clinic-resume-checker/scripts/**",
+      "career-clinic-resume-checker/tests/**",
+      "career-clinic-resume-checker/docs/**",
+      "career-clinic-resume-checker/data/**",
+      "career-clinic-resume-checker/jd_library*.json",
+      "career-clinic-resume-checker/server.js",
+      "career-clinic-resume-checker/notify-team.js",
+      "career-clinic-resume-checker/dispatch-onetime-email.js",
+      "career-clinic-resume-checker/next.config.mjs",
+      "career-clinic-resume-checker/package*.json",
+      "career-clinic-resume-checker/tsconfig.json",
+      "career-clinic-resume-checker/firebase.json",
+      "career-clinic-resume-checker/firestore.*",
+      "career-clinic-resume-checker/storage.rules",
+      "career-clinic-resume-checker/notification_email_*",
+      "career-clinic-resume-checker/*_view*.png",
+      "career-clinic-resume-checker/results_*.png",
+      "career-clinic-resume-checker/update-*.js",
+      "career-clinic-resume-checker/apply-*.js",
+      "career-clinic-resume-checker/replace-*.js",
+      "career-clinic-resume-checker/rfs-architecture-diagram.*"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
@@ -135,24 +161,12 @@
         "destination": "/career-clinic-resume-checker/favicon.png"
       },
       {
-        "source": "/ResumeFitScore/fit-engine-v3.js",
-        "destination": "/career-clinic-resume-checker/fit-engine-v3.js"
+        "source": "/ResumeFitScore/rfs-diagnostics.js",
+        "destination": "/career-clinic-resume-checker/rfs-diagnostics.js"
       },
       {
-        "source": "/ResumeFitScore/rfs-v3-bridge.js",
-        "destination": "/career-clinic-resume-checker/rfs-v3-bridge.js"
-      },
-      {
-        "source": "/ResumeFitScore/data/rfs-v3-content.js",
-        "destination": "/career-clinic-resume-checker/data/rfs-v3-content.js"
-      },
-      {
-        "source": "/ResumeFitScore/data/rfs-v3-companies.js",
-        "destination": "/career-clinic-resume-checker/data/rfs-v3-companies.js"
-      },
-      {
-        "source": "/ResumeFitScore/data/rfs-v3-schools.js",
-        "destination": "/career-clinic-resume-checker/data/rfs-v3-schools.js"
+        "source": "/ResumeFitScore/rfs-client.js",
+        "destination": "/career-clinic-resume-checker/rfs-client.js"
       },
       {
         "source": "/ResumeFitScore",

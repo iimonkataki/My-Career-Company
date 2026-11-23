@@ -185,7 +185,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-num">100%</div>
-          <div class="stat-label">Client-Side Privacy</div>
+          <div class="stat-label">Private Server Scoring</div>
         </div>
       </div>
     </section>
@@ -213,8 +213,8 @@
       <div class="privacy-box-top" id="privacyBox">
         <div class="privacy-icon" aria-hidden="true">&#128274;</div>
         <div class="privacy-text">
-          <strong>100% Client-Side Privacy:</strong> Your resume and job description are parsed and benchmarked strictly
-          inside this browser. Zero files or data are uploaded to external servers.
+          <strong>Private Institutional Scoring:</strong> Your file is parsed locally in this browser; only the extracted text
+          and layout summary are sent over HTTPS to My Career Company&rsquo;s private scoring service and are never logged.
         </div>
       </div>
 
@@ -420,7 +420,7 @@
                 </button>
               </div>
               <div class="url-status-note" id="urlStatusNote">
-                Paste the job link and we will open the page and read the full JD for you. Only the link is sent; your resume never leaves your browser.
+                Paste the job link and we will open the page and read the full JD for you. Only the link is sent to the JD reader.
               </div>
             </div>
           </div>
@@ -1325,12 +1325,9 @@
   <script src="jd-database.js"></script>
   <script src="jd-database-v3.js"></script>
   <script src="repository-service.js?v=3.3.1"></script>
-  <script src="data/rfs-v3-content.js?v=3.3"></script>
-  <script src="data/rfs-v3-companies.js?v=3.3"></script>
-  <script src="data/rfs-v3-schools.js?v=3.3"></script>
-  <script src="fit-engine-v3.js?v=3.3"></script>
-  <script src="rfs-v3-bridge.js?v=3.3"></script>
-  <script src="script.js?v=3.3.1"></script>
+  <script src="rfs-diagnostics.js?v=4.0"></script>
+  <script src="rfs-client.js?v=4.0"></script>
+  <script src="script.js?v=4.0"></script>
 </body>
 
 </html>

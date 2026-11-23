@@ -132,7 +132,12 @@
       badges: rep.badges || [], engineVersion: rep.version
     };
     // v3.3: ATS score, formatting detector, guides and LinkedIn optimizer render below the report (all in the browser)
-    if (root.RFSDiagnostics && root.document) setTimeout(function () { try { root.RFSDiagnostics.run(rep, o.text); } catch (e) { console.warn('[RFS v3.3] diagnostics:', e); } }, 60);
+    // Server build: the ATS score, a compact copy of the engine report (for the LinkedIn optimizer) and the industry label are computed here, so the browser never needs the engine.
+    var DG = root.RFSDiagnostics;
+    try { result.ats = DG && DG.atsScore ? DG.atsScore(o.fileInfo || null, DG.textChecks(String(o.text || '')), rep) : null; } catch (e) { result.ats = null; }
+    result.repLite = { jd: { title: rep.jd.title, domainName: rep.jd.domainName }, details: { skill: { matched: d.skill.matched, listedOnly: d.skill.listedOnly, gaps: d.skill.gaps } },
+      candidate: { roles: ((rep.candidate && rep.candidate.roles) || []).map(function (r) { return { company: r.company }; }) } };
+    result.v3.jd.industryName = rep.jd.industry ? ((root.RFSv3.C.DOMAINS[rep.jd.industry] || {}).n || '') : '';
     if (root.console && console.info) console.info('[RFS] engine ' + rep.version + ' · bridge ' + BRIDGE_VERSION + ' · top domains: ' + domains.slice(0, 3).map(function (x) { return x.key + ' ' + x.score; }).join(', '));
     return result;
   }

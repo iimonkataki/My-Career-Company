@@ -36,3 +36,15 @@ tmp/
 *.exe
 cloudflared.exe
 
+
+# Generated bundles, installers, backups & zips (local only, never committed)
+*_BUNDLE.txt
+My-Career-Company-Repo.zip
+*.zip
+install-getreferred-*.cjs
+unpack-getreferred.cjs
+GetReferred_v2/
+getreferred-v*-backup/
+career-clinic-resume-checker/*_BUNDLE.txt
+career-clinic-resume-checker/*.zip
+career-clinic-resume-checker/install-getreferred-*.cjs

@@ -7,3 +7,6 @@ node_modules/
 # Next.js & build artifacts
 .next/
 *.tsbuildinfo
+
+# Generated Apps Script deployment bundle
+server/rfs-scorer-appscript/dist/
