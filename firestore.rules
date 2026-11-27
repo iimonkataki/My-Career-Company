@@ -12,7 +12,7 @@ service cloud.firestore {
 
     // Strictly verify that the user is one of the 4 co-founders
     function isCoFounder() {
-      return request.auth != null && (
+      return request.auth != null && request.auth.token.email_verified == true && (
         request.auth.token.email.lower() in [
           'upam.patra@gmail.com',
           'iimonkataki@mycareercompany.com',
@@ -44,7 +44,8 @@ service cloud.firestore {
     // Dynamic allowed users / candidate access list:
     match /allowed_users/{userId} {
       allow read: if request.auth != null;
-      allow write: if isCoFounder();
+      allow create, update, delete: if isCoFounder();
+      match /{sub=**} { allow read, write: if isCoFounder(); }
     }
 
     // Dynamic allowed users for Get Referred portal:

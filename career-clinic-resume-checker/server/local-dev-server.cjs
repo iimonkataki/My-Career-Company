@@ -16,15 +16,35 @@ const PORT = Number(process.env.PORT || 5050);
 const PORTAL = path.join(__dirname, '..');
 const DIST = path.join(__dirname, 'rfs-scorer-appscript', 'dist');
 
-// 1. Load the exact Apps Script bundle (dist/Engine_1..6_*.gs + Code.gs)
-const order = fs.readdirSync(DIST).filter(f => /^Engine_\d/.test(f)).sort().concat(['Code.gs']);
-const cacheStore = new Map();
+// 1. Load the exact Apps Script bundle (dist/Engine_1..6_*.gs + Reports.gs + Code.gs)
+const order = fs.readdirSync(DIST).filter(f => /^Engine_\d/.test(f)).sort().concat(['Reports.gs', 'Code.gs']);
+const cacheStore = new Map(), files = {}, props = {}, tabs = {}; let uuid = 0;
+function mkSheet() {
+  const rows = [];
+  return { rows, appendRow: r => rows.push(r.slice()), setFrozenRows: () => {}, setName: () => {},
+    getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }),
+    getRange: (row, col) => ({ setValue: v => { rows[row - 1][col - 1] = v; } }) };
+}
+const sheet = mkSheet(); sheet.setName = n => { tabs[n] = sheet; };
+const ss = { getId: () => 'SS1', getSheets: () => [sheet], getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = mkSheet()) };
 const ctx = vm.createContext({
   CacheService: { getScriptCache: () => ({ get: k => cacheStore.get(k) || null, put: (k, v) => cacheStore.set(k, v) }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  DriveApp: {
+    createFolder: () => ({ getId: () => 'FOLDER1', createFile: (_n, c) => { const id = 'F' + (Object.keys(files).length + 1); files[id] = c; return { getId: () => id }; } }),
+    getFolderById: id => { if (id !== 'FOLDER1') throw new Error('nf'); return ctx.DriveApp.createFolder(); },
+    getFileById: id => ({ moveTo: () => {}, getBlob: () => ({ getDataAsString: () => files[id] }) }),
+  },
+  SpreadsheetApp: { create: () => ss, openById: id => { if (id !== 'SS1') throw new Error('nf'); return ss; } },
+  LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+  MailApp: { sendEmail: m => console.log(`[local-mail] to=${m.to} subject="${m.subject}"`) },
+  Session: { getEffectiveUser: () => ({ getEmail: () => 'support@mycareercompany.com' }) },
   Utilities: {
     base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'),
     computeDigest: (_a, s) => crypto.createHash('sha256').update(s).digest(),
     DigestAlgorithm: { SHA_256: 'sha256' },
+    getUuid: () => 'local-' + (++uuid),
+    formatDate: d => d.toISOString().slice(0, 16),
   },
   ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
   UrlFetchApp: { fetch: () => { throw new Error('use async verifier in local server'); } },
@@ -45,6 +65,7 @@ const PUBLIC_FILES = {
   '/ResumeFitScore/auth-guard.js': 'auth-guard.js',
   '/ResumeFitScore/rfs-diagnostics.js': 'rfs-diagnostics.js',
   '/ResumeFitScore/rfs-client.js': 'rfs-client.js',
+  '/ResumeFitScore/rfs-reports.js': 'rfs-reports.js',
   '/ResumeFitScore/logo.png': 'logo.png',
   '/ResumeFitScore/brand-logo.png': 'brand-logo.png',
   '/ResumeFitScore/brand-emblem.png': 'brand-emblem.png',
@@ -79,15 +100,18 @@ async function verifyToken(idToken) {
 }
 
 async function isAllowed(email, idToken) {
-  if (ctx.CO_FOUNDERS.includes(email)) return true;
+  if (ctx.RFS_REPORTS_CFG.CO_FOUNDERS.includes(email)) return true;
+  if (!idToken) return false;
   try {
     const r = await fetch(
-      'https://firestore.googleapis.com/v1/projects/' + ctx.FIREBASE_PROJECT + '/databases/(default)/documents/allowed_users/' + encodeURIComponent(email),
+      'https://firestore.googleapis.com/v1/projects/' + ctx.RFS_REPORTS_CFG.FIREBASE_PROJECT + '/databases/(default)/documents/allowed_users/' + encodeURIComponent(email),
       { headers: { Authorization: 'Bearer ' + idToken } }
     );
     if (r.status !== 200) return false;
     const data = await r.json();
     const f = data.fields || {};
+    const st = String((f.status && f.status.stringValue) || 'active').toLowerCase();
+    if (['revoked', 'pending', 'requested', 'disabled', 'inactive'].includes(st)) return false;
     return !(f.isActive && f.isActive.booleanValue === false);
   } catch (e) {
     console.warn('[local-scorer] allowed_users lookup failed:', e.message);
@@ -123,32 +147,30 @@ const server = http.createServer(async (req, res) => {
     }
     try {
       const parsed = JSON.parse(body || '{}');
-      const email = await verifyToken(parsed.idToken);
-      if (!email) {
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: false, reason: 'auth', message: 'Please sign in again to score your resume.' }));
-        return;
-      }
-      if (!(await isAllowed(email, parsed.idToken))) {
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: false, reason: 'auth', message: 'Your account does not have access to the Resume Fit Score.' }));
-        return;
+      const caller = { email: '', verified: false, hasAccess: false, isCoFounder: false };
+      if (parsed.idToken) {
+        const email = await verifyToken(parsed.idToken);
+        if (!email) {
+          res.writeHead(200);
+          res.end(JSON.stringify({ ok: false, reason: 'auth', error: 'Your sign-in has expired. Please sign in again.', message: 'Your sign-in has expired. Please sign in again.' }));
+          return;
+        }
+        caller.email = email;
+        caller.verified = true;
+        caller.isCoFounder = ctx.CO_FOUNDERS.includes(email);
+        caller.hasAccess = caller.isCoFounder || (await isAllowed(email, parsed.idToken));
       }
       const action = String(parsed.action || '');
-      if (ctx.rateLimited_(email, action)) {
-        res.writeHead(200);
-        res.end(JSON.stringify({ ok: false, reason: 'rate_limited', message: 'Too many requests in a short time. Please wait a few minutes.' }));
-        return;
-      }
       const started = Date.now();
-      const out = ctx.run_(action, parsed.payload || {});
-      console.log(`[local-scorer] ${action} by ${email} -> ok=${out.ok} (${Date.now() - started}ms)`);
+      const out = ctx.run_(action, parsed.payload || {}, caller);
+      console.log(`[local-scorer] ${action} by ${caller.email || 'guest'} -> ok=${out.ok} (${Date.now() - started}ms)`);
       res.writeHead(200);
       res.end(JSON.stringify(out));
     } catch (err) {
-      console.error('[local-scorer] error:', err && err.message);
+      const msg = String((err && err.message) || err || 'Scoring failed. Please try again.');
+      console.error('[local-scorer] error:', msg);
       res.writeHead(200);
-      res.end(JSON.stringify({ ok: false, reason: 'error', message: 'Scoring failed. Please try again.' }));
+      res.end(JSON.stringify({ ok: false, reason: 'error', error: msg, message: msg }));
     }
     return;
   }

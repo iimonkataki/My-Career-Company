@@ -32,11 +32,18 @@ for (const [name, file] of ENGINE) {
   console.log(name.padEnd(24), (out.length / 1024).toFixed(0).padStart(5), 'KB');
 }
 fs.copyFileSync(path.join(root, 'rfs-scorer-appscript', 'Code.gs'), path.join(dist, 'Code.gs'));
+fs.copyFileSync(path.join(root, 'rfs-scorer-appscript', 'Reports.gs'), path.join(dist, 'Reports.gs'));
 fs.writeFileSync(path.join(dist, 'appsscript.json'), JSON.stringify({
   timeZone: 'Asia/Kolkata',
   exceptionLogging: 'STACKDRIVER',
   runtimeVersion: 'V8',
-  oauthScopes: ['https://www.googleapis.com/auth/script.external_request'],
+  oauthScopes: [
+    'https://www.googleapis.com/auth/script.external_request',
+    'https://www.googleapis.com/auth/userinfo.email',
+    'https://www.googleapis.com/auth/drive',
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/script.send_mail',
+  ],
   webapp: { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' },
 }, null, 2), 'utf8');
-console.log('\nBuilt', ENGINE.length, 'engine files +', 'Code.gs,', (total / 1024).toFixed(0), 'KB of engine code ->', dist);
+console.log('\nBuilt', ENGINE.length, 'engine files + Code.gs + Reports.gs,', (total / 1024).toFixed(0), 'KB of engine code ->', dist);

@@ -24,38 +24,65 @@ function doGet() {
 function doPost(e) {
   try {
     var body = (e && e.postData && e.postData.contents) || '';
-    if (body.length > MAX_BODY) return out_({ ok: false, reason: 'too_large', message: 'That resume or job description is too long to score.' });
+    if (body.length > MAX_BODY) return out_({ ok: false, reason: 'too_large', error: 'That resume or job description is too long to score.', message: 'That resume or job description is too long to score.' });
     var req = JSON.parse(body);
-    var a = authorise_(req.idToken);
-    if (a.code) return out_({ ok: false, reason: 'auth', message: a.message });
-    if (rateLimited_(a.email, String(req.action || ''))) return out_({ ok: false, reason: 'rate_limited', message: 'Too many requests in a short time. Please wait a few minutes.' });
-    return out_(run_(String(req.action || ''), req.payload || {}));
+    var ctx = { email: '', verified: false, hasAccess: false, isCoFounder: false };
+    if (req.idToken) {
+      var email = verifyToken_(req.idToken);
+      if (!email) return out_({ ok: false, reason: 'auth', error: 'Your sign-in has expired. Please sign in again.', message: 'Your sign-in has expired. Please sign in again.' });
+      ctx.email = email;
+      ctx.verified = true;
+      ctx.isCoFounder = RFS_REPORTS_CFG.CO_FOUNDERS.indexOf(email) >= 0;
+      ctx.hasAccess = ctx.isCoFounder || RFS_REPORTS_hasAccess_(email, req.idToken);
+    }
+    return out_(run_(String(req.action || ''), req.payload || {}, ctx));
   } catch (err) {
-    console.error('[rfs-scorer] ' + (err && err.message));      // message only, never the resume text
-    return out_({ ok: false, reason: 'error', message: 'Scoring failed. Please try again.' });
+    var msg = String((err && err.message) || err || 'Scoring failed. Please try again.');
+    console.error('[rfs-scorer] ' + msg);                        // message only, never the resume text
+    return out_({ ok: false, reason: 'error', error: msg, message: msg });
   }
 }
 
 /* ------------------------------------------------------------------ actions */
 
-function run_(action, p) {
+function run_(action, p, ctx) {
   var B = globalThis.RFSv3Bridge, D = globalThis.RFSDiagnostics;
+  ctx = ctx || { email: '', verified: false, hasAccess: false, isCoFounder: false };
   if (action === 'ping') return { ok: true };
+  if (action === 'detectJd' || action === 'parseJobUrl') {
+    if (rateLimited_(ctx.email || 'guest-light', action)) return { ok: false, reason: 'rate_limited', error: 'Too many requests in a short time. Please wait a few minutes.', message: 'Too many requests in a short time. Please wait a few minutes.' };
+    if (action === 'detectJd') return { ok: true, det: B.detectJd(str_(p.text, MAX_JD), str_(p.title, 300), str_(p.url, 2000)) };
+    return { ok: true, parsed: B.parseJobUrl(str_(p.url, 2000)) };
+  }
   if (action === 'score') {
+    if (!ctx.verified) ctx = RFS_REPORTS_guestCheck_(p);
+    else if (rateLimited_(ctx.email, 'score')) return { ok: false, reason: 'rate_limited', error: 'Too many requests in a short time. Please wait a few minutes.', message: 'Too many requests in a short time. Please wait a few minutes.' };
+    var limit = RFS_REPORTS_quotaGate_(ctx);
+    if (limit) return { ok: true, result: limit };
     var o = cleanScoreInput_(p.o || {});
     o.fileInfo = cleanFileInfo_(p.fileInfo);
-    return { ok: true, result: B.score(o) };
+    var result = B.score(o);
+    return { ok: true, result: RFS_REPORTS_handleScored_(ctx, result) };
   }
-  if (action === 'detectJd') return { ok: true, det: B.detectJd(str_(p.text, MAX_JD), str_(p.title, 300), str_(p.url, 2000)) };
-  if (action === 'parseJobUrl') return { ok: true, parsed: B.parseJobUrl(str_(p.url, 2000)) };
   if (action === 'linkedin') {
+    if (!ctx.hasAccess) return { ok: false, reason: 'auth', error: 'Access required.', message: 'Access required.' };
+    if (rateLimited_(ctx.email, 'linkedin')) return { ok: false, reason: 'rate_limited', error: 'Too many requests in a short time. Please wait a few minutes.', message: 'Too many requests in a short time. Please wait a few minutes.' };
     var li = p.li || {}, ex = p.extra || {};
     return { ok: true, result: D.scoreLinkedIn({
       headline: str_(li.headline, 400), about: str_(li.about, 8000), experience: str_(li.experience, 20000), skills: str_(li.skills, 4000),
       education: str_(li.education, 2000), raw: str_(li.raw, 200), slug: str_(li.slug, 120), fromPdf: li.fromPdf === true
     }, p.repLite && typeof p.repLite === 'object' ? p.repLite : null, { url: str_(ex.url, 300), photo: ex.photo === true, banner: ex.banner === true, openToWork: ex.openToWork === true }) };
   }
-  return { ok: false, reason: 'bad_action', message: 'Unknown request.' };
+  if (action === 'myReports') return { ok: true, data: RFS_REPORTS_list_(ctx) };
+  if (action === 'getReport') return { ok: true, data: RFS_REPORTS_get_(ctx, p) };
+  if (action === 'pendingAccess') return { ok: true, data: RFS_REPORTS_pending_(ctx) };
+  if (action === 'accessGranted' || action === 'notifyAccessGranted') return { ok: true, data: RFS_REPORTS_accessGranted_(ctx, p) };
+  if (action === 'requestMoreChecks') {
+    if (rateLimited_(ctx.email || 'guest-light', action)) return { ok: false, reason: 'rate_limited', error: 'Too many requests in a short time. Please wait a few minutes.', message: 'Too many requests in a short time. Please wait a few minutes.' };
+    return { ok: true, data: RFS_REPORTS_requestMore_(ctx, p) };
+  }
+  if (action === 'grantChecks') return { ok: true, data: RFS_REPORTS_grantChecks_(ctx, p) };
+  return { ok: false, reason: 'bad_action', error: 'Unknown request.', message: 'Unknown request.' };
 }
 
 function str_(v, max) {
@@ -89,13 +116,6 @@ function cleanFileInfo_(f) {
 
 /* ------------------------------------------------------------------ access control */
 
-function authorise_(idToken) {
-  var email = verifyToken_(idToken);
-  if (!email) return { code: 401, message: 'Please sign in again to score your resume.' };
-  if (!isAllowed_(email, idToken)) return { code: 403, message: 'Your account does not have access to the Resume Fit Score.' };
-  return { email: email };
-}
-
 function sha_(s) {
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s)).slice(0, 43);
 }
@@ -115,24 +135,11 @@ function verifyToken_(idToken) {
   return email;
 }
 
-function isAllowed_(email, idToken) {
-  if (CO_FOUNDERS.indexOf(email) >= 0) return true;
-  var cache = CacheService.getScriptCache(), key = 'ok:' + email;
-  if (cache.get(key) === '1') return true;
-  var r = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT + '/databases/(default)/documents/allowed_users/' + encodeURIComponent(email), {
-    headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true
-  });
-  if (r.getResponseCode() !== 200) return false;
-  var f = JSON.parse(r.getContentText()).fields || {};
-  if (f.isActive && f.isActive.booleanValue === false) return false;
-  cache.put(key, '1', 300);
-  return true;
-}
-
 function rateLimited_(email, action) {
-  var heavy = action === 'score' || action === 'linkedin';          // full scoring runs: 30 per 10 minutes; light look-ups (domain detection): 120
+  var heavy = action === 'score' || action === 'linkedin';          // full scoring runs: 30 per 10 minutes; light look-ups: 120 (guests shared: 300)
+  var max = heavy ? RATE_LIMIT : (email === 'guest-light' ? 300 : RATE_LIMIT * 4);
   var cache = CacheService.getScriptCache(), key = (heavy ? 'rlh:' : 'rll:') + email, n = Number(cache.get(key) || 0);
-  if (n >= (heavy ? RATE_LIMIT : RATE_LIMIT * 4)) return true;
+  if (n >= max) return true;
   cache.put(key, String(n + 1), RATE_WINDOW_SECONDS);
   return false;
 }

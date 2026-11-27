@@ -22,7 +22,7 @@
   let ADDITIONAL_PERMITTED_EMAILS = [];
 
   // Toggle: set to true to allow any authenticated Google account to test their Fit Score
-  let ALLOW_ANY_AUTHENTICATED_FOR_FIT_SCORE = false;
+  const ALLOW_ANY_AUTHENTICATED_FOR_FIT_SCORE = false;   // v4.3: permanently off (no automatic access)
 
   function isCoFounder(email) {
     if (!email) return false;
@@ -43,6 +43,7 @@
 
   let currentUser = null;
   let isAuthorized = false;
+  let signedInUser = null;   // v4.1: any signed-in Google user (with or without report access)
 
   // Initialize Firebase App & Local Persistence
   let auth = null;
@@ -78,7 +79,11 @@
     if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
       try {
         const docSnap = await firebase.firestore().collection('allowed_users').doc(clean).get();
-        if (docSnap && docSnap.exists) return true;
+        if (docSnap && docSnap.exists) {
+          // v4.3: an entry only counts when it is active (not revoked / pending / requested)
+          const st = String(((docSnap.data && docSnap.data()) || {}).status || 'active').toLowerCase();
+          return ['revoked', 'pending', 'requested', 'disabled', 'inactive'].indexOf(st) < 0;
+        }
       } catch (_) {}
     }
 
@@ -135,15 +140,17 @@
       // Opens the Google Account Chooser popup
       const result = await auth.signInWithPopup(provider);
       if (result && result.user) {
-        handleAuthStateChanged(result.user);
+        await handleAuthStateChanged(result.user);
       }
+      return authStatus();
     } catch (error) {
       console.warn("[AuthGuard] Google sign-in note:", error.code, error.message);
 
       // If user voluntarily closed the popup, return gracefully to login state
       if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-        showLockedState();
-        return;
+        if (!signedInUser) showLockedState();
+        else if (els.gateLoading) els.gateLoading.style.display = 'none';
+        return Object.assign(authStatus(), { cancelled: true });
       }
 
       // If popup was blocked by browser, seamlessly fallback to redirect
@@ -163,7 +170,8 @@
       }
 
       alert("Google sign-in could not be completed: " + error.message);
-      showLockedState();
+      if (!signedInUser) showLockedState();
+      return Object.assign(authStatus(), { cancelled: true, error: error.message });
     }
   }
 
@@ -179,8 +187,10 @@
       console.warn("[AuthGuard] Sign out error:", err);
     }
     currentUser = null;
+    signedInUser = null;
     isAuthorized = false;
     showLockedState();
+    notifyAuthChange();
   }
 
   /**
@@ -189,46 +199,73 @@
   async function handleAuthStateChanged(user) {
     if (!user) {
       currentUser = null;
+      signedInUser = null;
       isAuthorized = false;
-      showLockedState();
+      showLockedState();          // v4.1: guest view (portal visible, no sign-in required)
+      notifyAuthChange();
       return;
     }
 
     const email = (user.email || '').toLowerCase().trim();
     const permitted = await isEmailPermitted(email);
+    signedInUser = user;
 
     if (permitted) {
-      // Access Granted! Unlocks home page diagnostic dashboard
+      // Access granted: reports visible, "My Reports" tab shown
       currentUser = user;
       isAuthorized = true;
       showAuthorizedState(user);
     } else {
-      // Access Denied! Unapproved email
+      // v4.1: signed in but access not yet approved. Stay signed in (verified email) so their
+      // reports are saved under this email and unlock automatically once access is granted.
       currentUser = null;
       isAuthorized = false;
-      if (auth) {
-        await auth.signOut();
-      }
-      showDeniedState(email);
+      showDeniedState(email, user);
     }
+    notifyAuthChange();
+  }
+
+  /** v4.1: current auth status, also broadcast as the 'cc-auth-changed' event */
+  function authStatus() {
+    const email = signedInUser ? (signedInUser.email || '').toLowerCase().trim() : '';
+    return { signedIn: !!signedInUser, hasAccess: !!isAuthorized, isCoFounder: email ? isCoFounder(email) : false, email: email };
+  }
+  function notifyAuthChange() {
+    try { window.dispatchEvent(new CustomEvent('cc-auth-changed', { detail: authStatus() })); } catch (_) {}
   }
 
   function showLockedState() {
+    // v4.1 GUEST VIEW: everyone can use the Diagnostic Engine without signing in.
+    // Sign-in is requested only when a report is generated (see rfs-reports.js).
     const els = getElements();
-    if (els.appContainer) {
-      els.appContainer.style.display = 'none';
-    }
-    if (els.siteHeader) els.siteHeader.style.opacity = '0.4';
     if (els.gate) {
-      els.gate.style.display = 'flex';
-      els.gate.setAttribute('aria-hidden', 'false');
+      els.gate.style.display = 'none';
+      els.gate.setAttribute('aria-hidden', 'true');
     }
     if (els.gateLoading) els.gateLoading.style.display = 'none';
-    if (els.gateLoginCard) els.gateLoginCard.style.display = 'block';
-    if (els.gateErrorCard) els.gateErrorCard.style.display = 'none';
-    if (els.headerUserWidget) {
-      els.headerUserWidget.innerHTML = '';
+    if (els.appContainer) {
+      els.appContainer.style.display = '';
+      els.appContainer.style.visibility = 'visible';
     }
+    if (els.siteHeader) els.siteHeader.style.opacity = '1';
+    if (els.headerUserWidget) {
+      els.headerUserWidget.innerHTML = `
+        <div class="auth-admin-pill rfs-guest-pill" id="authGuestPill">
+          <div class="auth-admin-info">
+            <span class="auth-admin-name">Guest</span>
+            <span class="auth-admin-tag user-tag">Not signed in</span>
+          </div>
+          <button type="button" class="btn-admin-signout" id="guestSignInBtn" title="Sign in with Google">Sign In</button>
+        </div>
+      `;
+      const btn = document.getElementById('guestSignInBtn');
+      if (btn) btn.addEventListener('click', signInWithGoogle);
+    }
+    hideRestrictedTabs();
+  }
+
+  /** Repository, Access (co-founders) are never shown to guests or users without access */
+  function hideRestrictedTabs() {
     const repoTab = document.getElementById('navBtnRepository');
     if (repoTab) repoTab.style.display = 'none';
     const accessTab = document.getElementById('navBtnAccess');
@@ -237,38 +274,41 @@
     if (headerNav) headerNav.classList.add('single-tab');
     const viewInRepoBtn = document.getElementById('viewInRepoBtn');
     if (viewInRepoBtn) viewInRepoBtn.style.display = 'none';
+    const repoSection = document.getElementById('repositorySection');
+    if (repoSection) repoSection.style.display = 'none';
     const accessSection = document.getElementById('accessSection');
     if (accessSection) accessSection.style.display = 'none';
   }
 
-  function showDeniedState(rejectedEmail) {
+  function showDeniedState(rejectedEmail, user) {
+    // v4.1 SIGNED IN, ACCESS PENDING: portal stays usable; reports are saved under this email
+    // and appear in "My Reports" once a co-founder grants access.
     const els = getElements();
-    if (els.appContainer) {
-      els.appContainer.style.display = 'none';
-    }
-    if (els.siteHeader) els.siteHeader.style.opacity = '0.4';
     if (els.gate) {
-      els.gate.style.display = 'flex';
-      els.gate.setAttribute('aria-hidden', 'false');
+      els.gate.style.display = 'none';
+      els.gate.setAttribute('aria-hidden', 'true');
     }
     if (els.gateLoading) els.gateLoading.style.display = 'none';
-    if (els.gateLoginCard) els.gateLoginCard.style.display = 'none';
-    if (els.gateErrorCard) {
-      els.gateErrorCard.style.display = 'block';
-      if (els.deniedEmailText) {
-        els.deniedEmailText.textContent = rejectedEmail || 'Your Google account';
-      }
+    if (els.appContainer) {
+      els.appContainer.style.display = '';
+      els.appContainer.style.visibility = 'visible';
     }
-    const repoTab = document.getElementById('navBtnRepository');
-    if (repoTab) repoTab.style.display = 'none';
-    const accessTab = document.getElementById('navBtnAccess');
-    if (accessTab) accessTab.style.display = 'none';
-    const headerNav = document.getElementById('headerNav');
-    if (headerNav) headerNav.classList.add('single-tab');
-    const viewInRepoBtn = document.getElementById('viewInRepoBtn');
-    if (viewInRepoBtn) viewInRepoBtn.style.display = 'none';
-    const accessSection = document.getElementById('accessSection');
-    if (accessSection) accessSection.style.display = 'none';
+    if (els.siteHeader) els.siteHeader.style.opacity = '1';
+    if (els.headerUserWidget) {
+      const shown = (user && user.displayName) || rejectedEmail || 'Signed in';
+      els.headerUserWidget.innerHTML = `
+        <div class="auth-admin-pill" id="authPendingPill">
+          <div class="auth-admin-info">
+            <span class="auth-admin-name">${escapeHtml(shown)}</span>
+            <span class="auth-admin-tag user-tag" title="${escapeHtml(rejectedEmail || '')}">⏳ Access pending</span>
+          </div>
+          <button type="button" class="btn-admin-signout" id="pendingSignOutBtn" title="Switch account / Sign Out">Sign Out</button>
+        </div>
+      `;
+      const btn = document.getElementById('pendingSignOutBtn');
+      if (btn) btn.addEventListener('click', signOut);
+    }
+    hideRestrictedTabs();
   }
 
   function showAuthorizedState(user) {
@@ -506,83 +546,44 @@ www.mycareercompany.com`;
   const GOOGLE_APPS_SCRIPT_WEBHOOK = "https://script.google.com/macros/s/AKfycbxH9SO8xJ7jym99FZwHL9WkB2j1KDWbzppSrlCzD9UOqAEYxgS-aWiY-DF2dud7sG1k/exec";
 
   async function sendInvitationEmail(cleanEmail, metadata = {}) {
-    const emailPayload = buildInvitationEmail(cleanEmail, metadata);
+    // v4.3: the access email is sent ONLY by the private Resume Fit Score backend, which runs as
+    // support@mycareercompany.com. The old webhook (a separate Apps Script), the local /api/send-access-email
+    // route and the Firestore 'mail' queue are no longer used, so no email can come from a personal account.
     const recipient = (cleanEmail || '').toLowerCase().trim();
-
-    // 1. Dispatch over internet via Google Apps Script Webhook (sends native email from support@mycareercompany.com)
-    let webhookSuccess = false;
+    let result = { sent: false };
     try {
-      if (typeof fetch === 'function') {
-        const webhookPayload = {
-          action: "sendAccessInvitation",
-          type: "access_invitation",
-          to: recipient,
-          recipientEmail: recipient,
+      if (window.RFSClient && typeof window.RFSClient.call === 'function') {
+        const r = await window.RFSClient.call('accessGranted', {
           email: recipient,
-          recipientName: metadata.name ? metadata.name.trim() : "",
-          name: metadata.name ? metadata.name.trim() : "",
-          institution: metadata.institution ? metadata.institution.trim() : "",
-          subject: emailPayload.message.subject,
-          text: emailPayload.message.text,
-          html: emailPayload.message.html,
-          portalUrl: emailPayload.metadata.portalUrl || "https://www.mycareercompany.com/ResumeFitScore",
-          submittedAt: new Date().toISOString()
-        };
-
-        // Note: mode 'no-cors' with 'text/plain;charset=utf-8' ensures cross-origin POST succeeds in all browsers without CORS rejection
-        await fetch(GOOGLE_APPS_SCRIPT_WEBHOOK, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(webhookPayload)
+          name: metadata.name ? String(metadata.name).trim() : '',
+          institution: metadata.institution ? String(metadata.institution).trim() : ''
         });
-        webhookSuccess = true;
-        console.log("[AuthGuard] Official invitation email dispatched via Google Apps Script Webhook to:", recipient);
+        result = (r && r.data !== undefined && r.ok !== undefined) ? r.data : (r || { sent: false });
       }
-    } catch (whErr) {
-      console.warn("[AuthGuard] Google Apps Script webhook dispatch notice:", whErr);
+    } catch (err) {
+      console.warn("[AuthGuard] Access email note:", err);
+      result = { sent: false, error: String(err && err.message || err) };
     }
-
-    // 2. Also forward to local server / proxy endpoint if present
-    try {
-      if (typeof fetch === 'function') {
-        fetch('/api/send-access-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(emailPayload)
-        }).catch(() => {});
-      }
-    } catch (_) {}
-
-    // 3. Queue in Firestore 'mail' collection (Firebase Trigger Email extension standard)
+    // Audit record (no email is sent from here)
     if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
       try {
-        await firebase.firestore().collection('mail').add({
-          ...emailPayload,
-          webhookDispatched: webhookSuccess,
+        await firebase.firestore().collection('allowed_users').doc(recipient).collection('invitations').add({
+          to: recipient,
+          dispatchedVia: 'Resume Fit Score backend (support@mycareercompany.com)',
+          emailSent: !!(result && result.sent),
+          dispatchedBy: currentUser ? currentUser.email : '',
           dispatchedAt: new Date().toISOString()
         });
-      } catch (mailErr) {
-        console.warn("[AuthGuard] Trigger Email queue note:", mailErr);
-      }
-
-      // Also record in allowed_users invitation audit sub-collection
-      try {
-        await firebase.firestore().collection('allowed_users').doc(recipient)
-          .collection('invitations').add({
-            ...emailPayload,
-            webhookDispatched: webhookSuccess,
-            dispatchedAt: new Date().toISOString()
-          });
       } catch (_) {}
     }
-
-    return emailPayload;
+    return result;
   }
 
   async function grantUserAccess(email, metadata = {}) {
+    // v4.3: ONLY a signed-in co-founder can grant access (never automatic, never by the person themselves)
+    if (!currentUser || !isCoFounder(currentUser.email)) {
+      throw new Error("Only co-founders can grant access.");
+    }
     if (!email) throw new Error("A valid email address is required.");
     const clean = email.toLowerCase().trim();
     if (!clean.includes('@') || !clean.includes('.')) {
@@ -598,7 +599,7 @@ www.mycareercompany.com`;
       grantedBy: currentUser ? currentUser.email : 'System',
       status: 'active',
       emailDispatched: true,
-      emailDispatchedFrom: 'support@mycareercompany.com',
+      emailDispatchedFrom: 'support@mycareercompany.com (Resume Fit Score backend)',
       lastEmailSentAt: new Date().toISOString()
     };
 
@@ -610,8 +611,8 @@ www.mycareercompany.com`;
       }
     }
 
-    // Automatically send official invitation email from support@mycareercompany.com
-    await sendInvitationEmail(clean, metadata);
+    // v4.3: ONE "access approved" email from support@mycareercompany.com (includes their saved reports, if any)
+    payload.emailResult = await sendInvitationEmail(clean, metadata);
 
     // Cache locally
     try {
@@ -679,6 +680,11 @@ www.mycareercompany.com`;
   // Export globally
   window.AuthGuard = {
     isAuthorized: () => isAuthorized,
+    hasAccess: () => isAuthorized,                       // v4.1: may this user see reports?
+    isSignedIn: () => !!signedInUser,                    // v4.1: any signed-in Google user
+    getSignedInUser: () => signedInUser,
+    getSignedInEmail: () => signedInUser ? (signedInUser.email || '').toLowerCase().trim() : '',
+    authStatus: authStatus,
     isCoFounder: () => currentUser ? isCoFounder(currentUser.email) : false,
     getCurrentUser: () => currentUser,
     signInWithGoogle: signInWithGoogle,
@@ -686,11 +692,10 @@ www.mycareercompany.com`;
     coFounderEmails: CO_FOUNDER_EMAILS,
     getAdditionalPermittedEmails: () => [...ADDITIONAL_PERMITTED_EMAILS],
     addPermittedEmail: (email) => {
-      if (email && !ADDITIONAL_PERMITTED_EMAILS.includes(email.toLowerCase().trim())) {
-        ADDITIONAL_PERMITTED_EMAILS.push(email.toLowerCase().trim());
-      }
+      // v4.3: access is granted only through grantUserAccess() by a co-founder
+      console.warn("[AuthGuard] addPermittedEmail is disabled; use the Access tab (co-founders) to grant access.", email);
     },
-    setAllowAnyAuthenticated: (val) => { ALLOW_ANY_AUTHENTICATED_FOR_FIT_SCORE = Boolean(val); },
+    setAllowAnyAuthenticated: () => { console.warn("[AuthGuard] 'Allow any signed-in user' is permanently off in v4.3."); },
     fetchAllowedUsers: fetchAllowedUsers,
     grantUserAccess: grantUserAccess,
     revokeUserAccess: revokeUserAccess,

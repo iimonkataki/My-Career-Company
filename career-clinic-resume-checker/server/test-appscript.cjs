@@ -5,13 +5,37 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const assert = require('assert');
 
 const dist = path.join(__dirname, 'rfs-scorer-appscript', 'dist');
-const order = fs.readdirSync(dist).filter(f => /^Engine_\d/.test(f)).sort().concat(['Code.gs']);
+const order = fs.readdirSync(dist).filter(f => /^Engine_\d/.test(f)).sort().concat(['Reports.gs', 'Code.gs']);
 
-// --- load like Apps Script (stubs for the Google services that Code.gs only touches inside functions)
-const cacheStore = {};
+// --- load like Apps Script (stubs for the Google services that Code.gs / Reports.gs touch inside functions)
+const cacheStore = {}, files = {}, props = {}, tabs = {}; let uuid = 0;
+function mkSheet() {
+  const rows = [];
+  return { rows, appendRow: r => rows.push(r.slice()), setFrozenRows: () => {}, setName: () => {},
+    getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }),
+    getRange: (row, col) => ({ setValue: v => { rows[row - 1][col - 1] = v; } }) };
+}
+const sheet = mkSheet(); sheet.setName = n => { tabs[n] = sheet; };
+const ss = { getId: () => 'SS1', getSheets: () => [sheet], getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = mkSheet()) };
 const ctx = vm.createContext({
   CacheService: { getScriptCache: () => ({ get: k => cacheStore[k] || null, put: (k, v) => { cacheStore[k] = v; } }) },
-  Utilities: { base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'), computeDigest: (a, s) => require('crypto').createHash('sha256').update(s).digest(), DigestAlgorithm: { SHA_256: 'sha256' } },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  DriveApp: {
+    createFolder: () => ({ getId: () => 'FOLDER1', createFile: (_n, c) => { const id = 'F' + (Object.keys(files).length + 1); files[id] = c; return { getId: () => id }; } }),
+    getFolderById: id => { if (id !== 'FOLDER1') throw new Error('nf'); return ctx.DriveApp.createFolder(); },
+    getFileById: id => ({ moveTo: () => {}, getBlob: () => ({ getDataAsString: () => files[id] }) }),
+  },
+  SpreadsheetApp: { create: () => ss, openById: id => { if (id !== 'SS1') throw new Error('nf'); return ss; } },
+  LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+  MailApp: { sendEmail: () => {} },
+  Session: { getEffectiveUser: () => ({ getEmail: () => 'support@mycareercompany.com' }) },
+  Utilities: {
+    base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'),
+    computeDigest: (_a, s) => require('crypto').createHash('sha256').update(s).digest(),
+    DigestAlgorithm: { SHA_256: 'sha256' },
+    getUuid: () => 'uuid-' + (++uuid),
+    formatDate: d => d.toISOString().slice(0, 16),
+  },
   ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
   UrlFetchApp: { fetch: () => { throw new Error('network is not available in this test'); } },
   console: { error() {}, info() {}, log() {} },
@@ -26,7 +50,8 @@ const E = require('./rfs-engine/fit-engine-v3.js');
 const JD = require('./rfs-engine/jd-database.js');
 E.init(JD.LIBRARY.filter(r => r && r.domainCode && r.levelCode && r.scoring && r.mustHave));
 const F = require('../../test/fixtures.js');
-const run = (action, payload) => ctx.run_(action, JSON.parse(JSON.stringify(payload)));   // like JSON over the wire
+const CF = { email: 'iimonkataki@mycareercompany.com', verified: true, hasAccess: true, isCoFounder: true };
+const run = (action, payload, caller = CF) => ctx.run_(action, JSON.parse(JSON.stringify(payload)), caller);   // like JSON over the wire
 
 let n = 0;
 const ok = (name) => { n++; console.log('  ok   ' + name); };
@@ -87,6 +112,19 @@ for (const [rk, jid] of [['R1_IIM_FRESHER_MKT', 'MKT-CAMPUS'], ['R3_EARLY_IT_TO_
   assert.strictEqual(JSON.parse(bad.s).reason, 'auth');
   const big = ctx.doPost({ postData: { contents: 'x'.repeat(700000) } });
   assert.strictEqual(JSON.parse(big.s).reason, 'too_large');
-  ok('size caps, JD record whitelist, bad action, bad token and oversize body are all refused');
+  // v4.1: signed-in user without access gets { pending: true } (no score); guest without guestEmail is rejected
+  const pendingUser = { email: 'waiting@example.com', verified: true, hasAccess: false, isCoFounder: false };
+  const pend = run('score', { o: { text: F.resumes.R1_IIM_FRESHER_MKT.text, numPages: 1, jdTab: 'domain', jdObject: { id: 'MKT-CAMPUS' } } }, pendingUser);
+  assert.ok(pend.ok && pend.result.pending === true && pend.result.totalScore === undefined);
+  const guestNoEmail = ctx.doPost({ postData: { contents: JSON.stringify({ action: 'score', idToken: '', payload: { o: { text: 'Test resume' } } }) } });
+  assert.strictEqual(JSON.parse(guestNoEmail.s).ok, false);
+  // v4.2: 3rd score call for a non-co-founder email returns { limitReached: true } without scoring
+  const user2 = { email: 'limited@example.com', verified: true, hasAccess: true, isCoFounder: false };
+  const pScore = { o: { text: F.resumes.R1_IIM_FRESHER_MKT.text, numPages: 1, jdTab: 'domain', jdObject: { id: 'MKT-CAMPUS' } } };
+  assert.strictEqual(run('score', pScore, user2).result.quota.remaining, 1);
+  assert.strictEqual(run('score', pScore, user2).result.quota.remaining, 0);
+  const third = run('score', pScore, user2);
+  assert.ok(third.ok && third.result.limitReached === true && third.result.totalScore === undefined);
+  ok('size caps, JD record whitelist, bad action, bad token, pending user, guest without email and v4.2 2-check limit all verified');
 }
 console.log(`\n${n} passed, 0 failed`);

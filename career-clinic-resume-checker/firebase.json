@@ -104,6 +104,10 @@
         "destination": "/rfs-client.js"
       },
       {
+        "source": "/ResumeFitScore/rfs-reports.js",
+        "destination": "/rfs-reports.js"
+      },
+      {
         "source": "/ResumeFitScore",
         "destination": "/index.html"
       },

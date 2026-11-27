@@ -13,7 +13,7 @@
   var SCORER_URL = 'https://script.google.com/macros/s/AKfycbyNnDpEaAhzPmLcTiTjFycV93Mkx35VKC44Yl_j_b4UkXcfOdoIXO21YIiDjT6u0JnayQ/exec';
   var CALL_TIMEOUT_MS = 45000;
   var isLocal = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var endpoint = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SCORER_URL) ? SCORER_URL : (isLocal ? '/api/local-scorer' : '');
+  var endpoint = isLocal ? '/api/local-scorer' : (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SCORER_URL) ? SCORER_URL : '');
   var configured = !!endpoint;
 
   // Presentation only (icons and the nine legacy role keys the page still uses for labels).
@@ -25,8 +25,8 @@
 
   async function idToken() {
     var fb = root.firebase, user = fb && fb.auth && fb.auth().currentUser;
-    if (!user) throw new Error('Please sign in again to score your resume.');
-    return user.getIdToken();
+    if (!user) return '';
+    try { return await user.getIdToken(); } catch (e) { return ''; }
   }
 
   /* One request to the scoring service. Resolves with the parsed reply, rejects with a user-readable Error. */
@@ -43,7 +43,7 @@
     var data;
     try { data = await res.json(); } catch (e) { throw new Error('The scoring service sent an unreadable reply. Please try again.'); }
     if (!data || data.ok !== true) {
-      var err = new Error((data && data.message) || 'Scoring failed. Please try again.');
+      var err = new Error((data && (data.error || data.message)) || 'Scoring failed. Please try again.');
       err.reason = data && data.reason;
       throw err;
     }
@@ -59,10 +59,13 @@
         jdObject: o.jdObject && o.jdObject.id ? { id: o.jdObject.id } : null,   // only the id leaves the browser; the service uses its own record
         jdText: o.jdText, jdTitle: o.jdTitle, jdUrl: o.jdUrl, domainOverride: o.domainOverride
       },
-      fileInfo: fileInfo
+      fileInfo: fileInfo,
+      guestEmail: o.guestEmail || ''
     });
     var result = data.result;
-    if (D && root.document) setTimeout(function () { try { D.run(result); } catch (e) { console.warn('[RFS] diagnostics:', e); } }, 60);
+    if (D && root.document && result && !result.pending && !result.limitReached && !result.cancelled && result.ats) {
+      setTimeout(function () { try { D.run(result); } catch (e) { console.warn('[RFS] diagnostics:', e); } }, 60);
+    }
     return result;
   }
 

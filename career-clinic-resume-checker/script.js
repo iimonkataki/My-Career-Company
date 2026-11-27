@@ -1789,7 +1789,7 @@ DESIRED QUALIFICATIONS & COMPETENCIES
       state.institutionName = candidateInstInput.value.trim();
     }
 
-    if (window.AuthGuard && !window.AuthGuard.isAuthorized()) {
+    if (false && window.AuthGuard && !window.AuthGuard.isAuthorized()) {
       showError("Access Restricted", "You must be signed in with an authorized institutional administrator account to run diagnostics.");
       return;
     }
@@ -1976,6 +1976,7 @@ DESIRED QUALIFICATIONS & COMPETENCIES
           jdTitle: jdCustomTitle, jdUrl: state.jdUrl,
           domainOverride: domainOverride
         });
+        if (window.RFSReports && window.RFSReports.handleNonReport(diagnosticResult)) { hideLoading(); return; }
         state.targetRole = diagnosticResult.targetRoleKey;
       } catch (e) {
         hideLoading();
@@ -1987,7 +1988,7 @@ DESIRED QUALIFICATIONS & COMPETENCIES
       renderResults(diagnosticResult);
 
       // Automatically store to Firebase Repository with metadata, institutional affiliation, and tags completely silently
-      if (window.RepositoryService && typeof window.RepositoryService.saveAssessment === 'function') {
+      if (window.AuthGuard && window.AuthGuard.hasAccess() && window.RepositoryService && typeof window.RepositoryService.saveAssessment === 'function') {
         window.RepositoryService.saveAssessment({
           resumeFile: state.selectedFile,
           resumeText: textToAnalyze,
@@ -3979,6 +3980,17 @@ www.mycareercompany.com`;
     // Initial badge update
     updateHeaderRepoCount();
   }
+
+  window.RFSShowStoredReport = function (report, meta) {
+    state.lastResult = report;
+    switchToView('diagnostic');
+    renderResults(report);
+    if (window.RFSDiagnostics && report && report.ats) {
+      try { window.RFSDiagnostics.run(report); } catch (e) { console.warn('[RFS] diagnostics:', e); }
+    }
+    const panel = document.getElementById('diagnosticResults');
+    if (panel) { panel.style.display = 'flex'; panel.scrollIntoView({ behavior: 'smooth' }); }
+  };
 
   // Bootstrap when DOM is ready
   if (document.readyState === 'loading') {
