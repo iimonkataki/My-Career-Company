@@ -82,6 +82,12 @@ function run_(action, p, ctx) {
     return { ok: true, data: RFS_REPORTS_requestMore_(ctx, p) };
   }
   if (action === 'grantChecks') return { ok: true, data: RFS_REPORTS_grantChecks_(ctx, p) };
+  if (action === 'submitPayment') {
+    if (rateLimited_(ctx.email || 'guest-light', action)) return { ok: false, reason: 'rate_limited', error: 'Too many requests in a short time. Please wait a few minutes.', message: 'Too many requests in a short time. Please wait a few minutes.' };
+    return { ok: true, data: RFS_REPORTS_submitPayment_(ctx, p) };
+  }
+  if (action === 'getPaymentProof') return { ok: true, data: RFS_REPORTS_getPaymentProof_(ctx, p) };
+  if (action === 'rejectPayment') return { ok: true, data: RFS_REPORTS_rejectPayment_(ctx, p) };
   return { ok: false, reason: 'bad_action', error: 'Unknown request.', message: 'Unknown request.' };
 }
 

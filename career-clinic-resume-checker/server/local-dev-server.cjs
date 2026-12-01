@@ -27,13 +27,20 @@ function mkSheet() {
 }
 const sheet = mkSheet(); sheet.setName = n => { tabs[n] = sheet; };
 const ss = { getId: () => 'SS1', getSheets: () => [sheet], getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = mkSheet()) };
+function mkFolder(id) {
+  return {
+    getId: () => id,
+    createFolder: () => mkFolder('FOLDER2'),
+    createFile: (n, c) => { const fid = 'F' + (Object.keys(files).length + 1); files[fid] = (n && n._bytes) ? n : c; return { getId: () => fid }; },
+  };
+}
 const ctx = vm.createContext({
   CacheService: { getScriptCache: () => ({ get: k => cacheStore.get(k) || null, put: (k, v) => cacheStore.set(k, v) }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
   DriveApp: {
-    createFolder: () => ({ getId: () => 'FOLDER1', createFile: (_n, c) => { const id = 'F' + (Object.keys(files).length + 1); files[id] = c; return { getId: () => id }; } }),
-    getFolderById: id => { if (id !== 'FOLDER1') throw new Error('nf'); return ctx.DriveApp.createFolder(); },
-    getFileById: id => ({ moveTo: () => {}, getBlob: () => ({ getDataAsString: () => files[id] }) }),
+    createFolder: () => mkFolder('FOLDER1'),
+    getFolderById: id => { if (id !== 'FOLDER1' && id !== 'FOLDER2') throw new Error('nf'); return mkFolder(id); },
+    getFileById: id => ({ moveTo: () => {}, getBlob: () => { const f = files[id]; return f && f._bytes ? { getBytes: () => f._bytes, getContentType: () => f._mime, getDataAsString: () => '' } : { getDataAsString: () => f }; } }),
   },
   SpreadsheetApp: { create: () => ss, openById: id => { if (id !== 'SS1') throw new Error('nf'); return ss; } },
   LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
@@ -45,6 +52,9 @@ const ctx = vm.createContext({
     DigestAlgorithm: { SHA_256: 'sha256' },
     getUuid: () => 'local-' + (++uuid),
     formatDate: d => d.toISOString().slice(0, 16),
+    base64Decode: b => Array.from(Buffer.from(b, 'base64')),
+    base64Encode: a => Buffer.from(a).toString('base64'),
+    newBlob: (bytes, mime, name) => ({ _bytes: bytes, _mime: mime, _name: name }),
   },
   ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
   UrlFetchApp: { fetch: () => { throw new Error('use async verifier in local server'); } },

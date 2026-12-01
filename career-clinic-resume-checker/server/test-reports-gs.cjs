@@ -6,9 +6,9 @@ const sandbox = {
   console, Date, JSON, Math, String, Number, Object, Array, Error, RegExp,
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
   DriveApp: {
-    createFolder: () => ({ getId: () => 'FOLDER1', createFile: (n, c) => { const id = 'F' + (Object.keys(files).length + 1); files[id] = c; return { getId: () => id }; } }),
-    getFolderById: id => { if (id !== 'FOLDER1') throw new Error('nf'); return sandbox.DriveApp.createFolder(); },
-    getFileById: id => ({ moveTo: () => {}, getBlob: () => ({ getDataAsString: () => files[id] }) })
+    createFolder: () => mkFolder('FOLDER1'),
+    getFolderById: id => { if (id !== 'FOLDER1' && id !== 'FOLDER2') throw new Error('nf'); return mkFolder(id); },
+    getFileById: id => ({ moveTo: () => {}, getBlob: () => { const f = files[id]; return f && f._bytes ? { getBytes: () => f._bytes, getContentType: () => f._mime, getDataAsString: () => '' } : { getDataAsString: () => f }; } })
   },
   SpreadsheetApp: {
     create: () => ss, openById: id => { if (id !== 'SS1') throw new Error('nf'); return ss; }
@@ -21,8 +21,12 @@ const sandbox = {
     if (d === 'ERR') return { getResponseCode: () => 500, getContentText: () => '' };
     if (!d) return { getResponseCode: () => 404, getContentText: () => '{}' };
     return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ fields: { status: { stringValue: d } } }) }; } },
-  Utilities: { getUuid: () => 'uuid-' + (++uuid), formatDate: d => d.toISOString().slice(0, 16) }
+  Utilities: { getUuid: () => 'uuid-' + (++uuid), formatDate: d => d.toISOString().slice(0, 16),
+    base64Decode: b => Array.from(Buffer.from(b, 'base64')), base64Encode: a => Buffer.from(a).toString('base64'),
+    newBlob: (bytes, mime, name) => ({ _bytes: bytes, _mime: mime, _name: name }) }
 };
+function mkFolder(id) { return { getId: () => id, createFolder: () => mkFolder('FOLDER2'),
+  createFile: (n, c) => { const fid = 'F' + (Object.keys(files).length + 1); files[fid] = (n && n._bytes) ? n : c; return { getId: () => fid }; } }; }
 function mkSheet() { const rows = []; return { rows: rows, appendRow: r => rows.push(r.slice()), setFrozenRows: () => {}, setName: () => {},
   getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }), getRange: (row, col) => ({ setValue: v => { rows[row - 1][col - 1] = v; } }) }; }
 const tabs = {}; const sheet = mkSheet(); sheet.setName = n => { tabs[n] = sheet; };
@@ -123,5 +127,47 @@ ok('v4.3  If the script runs as a personal Gmail, NO email is sent and the Acces
 const log = tabs['Email log'].rows;
 ok('v4.3  Every email attempt is recorded in the "Email log" tab (with the blocked one marked NOT SENT)', log.length >= 10 && /NOT SENT/.test(log[log.length - 1][4]));
 runningAs = 'support@mycareercompany.com';
+
+// ---------------- v4.4 · UPI payments
+const PY = n => sandbox[n];
+const shot = 'data:image/jpeg;base64,' + Buffer.alloc(4000, 7).toString('base64');
+const guestPay = { verified: false };
+const mails0 = mails.length;
+const sp = PY('RFS_REPORTS_submitPayment_')(guestPay, { guestEmail: 'Payer.One@Gmail.com', name: 'Payer One', txnId: '4123 5678 9012', screenshot: shot });
+const prow = tabs['Payments'].rows[tabs['Payments'].rows.length - 1];
+ok('v4.4  Guest payment is recorded (email, name, transaction ID, ₹100, screenshot saved)', sp.submitted && prow[1] === 'payer.one@gmail.com' && prow[2] === 'Payer One' && prow[3] === '412356789012' && prow[4] === 100 && prow[10] === 'submitted' && files[prow[9]] && files[prow[9]]._bytes.length === 4000);
+const newMails = mails.slice(mails0);
+ok('v4.4  Team gets "payment to verify" and the person gets "payment details received" (both from support@)', newMails.length === 2 && newMails.some(m => m.to === 'support@mycareercompany.com' && /payment to verify/.test(m.subject) && /412356789012/.test(m.htmlBody)) && newMails.some(m => m.to === 'payer.one@gmail.com' && /payment details/.test(m.subject)) && newMails.every(m => m.from === 'support@mycareercompany.com'));
+const bad = [[{ guestEmail: 'x@y.com', name: 'A', txnId: '412356789012', screenshot: shot }, 'full name'], [{ guestEmail: 'x@y.com', name: 'Abc Def', txnId: '12#', screenshot: shot }, 'transaction ID'],
+  [{ guestEmail: 'x@y.com', name: 'Abc Def', txnId: '412356789012', screenshot: 'data:application/pdf;base64,AAAA' }, 'screenshot'], [{ guestEmail: 'bad', name: 'Abc Def', txnId: '412356789012', screenshot: shot }, 'valid email']];
+ok('v4.4  Missing/invalid name, transaction ID, screenshot or email are rejected with a clear message', bad.every(([pl, word]) => { try { PY('RFS_REPORTS_submitPayment_')(guestPay, pl); return false; } catch (e) { return e.message.indexOf(word) >= 0; } }));
+const payRowsBefore = tabs['Payments'].rows.length;
+const again = PY('RFS_REPORTS_submitPayment_')(guestPay, { guestEmail: 'payer.one@gmail.com', name: 'Payer One', txnId: '412356789012', screenshot: shot });
+ok('v4.4  Submitting the same payment twice does not create a second entry', again.alreadySubmitted === true && tabs['Payments'].rows.length === payRowsBefore);
+const dup = PY('RFS_REPORTS_submitPayment_')(guestPay, { guestEmail: 'someone.else@gmail.com', name: 'Someone Else', txnId: '412356789012', screenshot: shot });
+ok('v4.4  The same transaction ID from a different email is flagged as a duplicate', dup.duplicate === true && tabs['Payments'].rows[tabs['Payments'].rows.length - 1][11] === 'payer.one@gmail.com');
+const m1 = mails.length;
+const gPay = PY('RFS_REPORTS_guestCheck_')({ guestEmail: 'payer.one@gmail.com' });
+const pr = PY('RFS_REPORTS_handleScored_')(gPay, result(66, 'Consulting · Campus benchmark'));
+ok('v4.4  After paying, the report is saved as pending and no extra "request received" emails are sent', pr.pending && mails.length === m1);
+const pl2 = PY('RFS_REPORTS_pending_')(CF), w = pl2.waiting.filter(x => x.email === 'payer.one@gmail.com')[0];
+ok('v4.4  Waiting for access shows name, transaction ID, status and screenshot for the payer (listed first)', w && w.payment && w.payment.name === 'Payer One' && w.payment.txnId === '412356789012' && w.payment.status === 'submitted' && w.payment.hasProof && pl2.waiting[0].payment && pl2.waiting[0].payment.status === 'submitted');
+ok('v4.4  Someone who paid but has no report yet is still listed', pl2.waiting.some(x => x.email === 'someone.else@gmail.com' && x.reports === 0 && x.payment.duplicateOf === 'payer.one@gmail.com'));
+const proof = PY('RFS_REPORTS_getPaymentProof_')(CF, { paymentId: sp.paymentId });
+ok('v4.4  Co-founders can view the screenshot', /^data:image\/jpeg;base64,/.test(proof.dataUrl) && Buffer.from(proof.dataUrl.split(',')[1], 'base64').length === 4000);
+let t8 = null; try { PY('RFS_REPORTS_getPaymentProof_')(U, { paymentId: sp.paymentId }); } catch (e) { t8 = e.message; }
+ok('v4.4  Nobody else can view payment screenshots', t8 === 'Co-founders only.');
+PY('RFS_REPORTS_accessGranted_')(CF, { email: 'payer.one@gmail.com' });
+ok('v4.4  Granting access marks the payment as approved', tabs['Payments'].rows.filter(r => r[1] === 'payer.one@gmail.com')[0][10] === 'approved');
+const rj = PY('RFS_REPORTS_rejectPayment_')(CF, { paymentId: dup.paymentId, reason: 'Transaction ID already used' });
+ok('v4.4  Rejecting a payment records the reason and emails the person', rj.rejected && tabs['Payments'].rows[tabs['Payments'].rows.length - 1][10] === 'rejected' && mails[mails.length - 1].to === 'someone.else@gmail.com' && /already used/.test(mails[mails.length - 1].htmlBody));
+const UQ = { email: 'paid.more@gmail.com', verified: true, hasAccess: true, isCoFounder: false };
+PY('RFS_REPORTS_submitPayment_')(UQ, { name: 'Paid More', txnId: '998877665544', screenshot: shot, purpose: 'moreChecks' });
+const mc = PY('RFS_REPORTS_pending_')(CF).moreChecks.filter(x => x.email === 'paid.more@gmail.com')[0];
+ok('v4.4  Paying for more checks shows up under "Requests for more checks" with the payment', mc && mc.payment && mc.payment.txnId === '998877665544');
+PY('RFS_REPORTS_grantChecks_')(CF, { email: 'paid.more@gmail.com', add: 2 });
+ok('v4.4  Adding checks marks that payment as approved', tabs['Payments'].rows.filter(r => r[1] === 'paid.more@gmail.com')[0][10] === 'approved');
+let lim2 = 0; for (let i = 0; i < 5; i++) { try { PY('RFS_REPORTS_submitPayment_')(guestPay, { guestEmail: 'spammy@gmail.com', name: 'Spam Mer', txnId: '11112222333' + i, screenshot: shot }); } catch (e) { lim2++; } }
+ok('v4.4  At most 3 payment submissions per email per day', lim2 === 2, lim2 + ' of 5 blocked');
 console.log(pass + ' / ' + n + ' Reports.gs checks passed');
 if (pass !== n) process.exitCode = 1;
