@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>try{var a=JSON.parse(localStorage.getItem("mcc_a11y")||"{}");for(var k in a)document.documentElement.setAttribute("data-a11y-"+k,a[k]);}catch(e){}</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Sign in | My Career Company</title>
+  <meta name="description" content="Sign in to My Career Company to use Resume Fit Score, Get Referred and your Career Readiness Score.">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="preload" href="/assets/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/montserrat-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#052B23">
+  <link rel="stylesheet" href="/css/style.css?v=20261108">
+  <link rel="stylesheet" href="/css/table.css?v=20261108">
+</head>
+<body class="route-login" data-route="/login">
+  <a class="skip-to-content" href="#main">Skip to content</a>
+  <div class="table-lamp" aria-hidden="true"></div>
+  <div class="mcc-loader" id="mcc-loader" aria-hidden="true">
+    <div class="mcc-loader-inner">
+      <img class="mcc-loader-logo" src="/assets/brand-emblem-sm.webp" alt="My Career Company" width="52" height="64"><div class="mcc-loader-kicker">My Career Company</div>
+      <div class="mcc-loader-label" id="mcc-loader-label"></div>
+      <div class="mcc-loader-track"><span class="mcc-loader-ball"></span></div>
+    </div>
+  </div>
+
+  <!-- GLOBAL NAVIGATION HEADER -->
+  <header class="mcc-header" id="site-header">
+    <div class="mcc-header-inner">
+      <a href="/" class="mcc-lockup" aria-label="My Career Company — home">
+        <span class="mcc-mark"><img src="/assets/brand-emblem-sm.webp" alt="" width="290" height="356" decoding="async"></span>
+        <span class="mcc-word"><b>My Career</b><span>Company</span></span>
+      </a>
+      <nav class="mcc-nav" aria-label="Main navigation">
+        <ul><li class="mcc-nav-item"><a class="mcc-nav-link" href="/readiness-gap">The Gap</a></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-method">Method<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel" id="panel-method"><a href="/framework"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M11 7 6 21M13 7l5 14M8 15h8"/></svg></span><span><strong>The 6-Stage Framework</strong><small>From diagnosis to measurable readiness</small></span></a><a href="/career-clinic"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9"/></svg></span><span><strong>Career Clinic</strong><small>The 5-day accelerator for cohorts</small></span></a><a href="/career-clinic/readiness-score"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-6"/></svg></span><span><strong>Career Readiness Score™</strong><small>Seven dimensions, one readiness view</small></span></a><a href="/career-clinic/placement-plan"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><strong>Placement Plan™</strong><small>A 30-day route for every student</small></span></a><div class="panel-foot"><span>New here? Start with why readiness matters.</span><a href="/readiness-gap">See the gap</a></div></div></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-for">Who It's For<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel one-col" id="panel-for"><a href="/institutions"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/></svg></span><span><strong>Institutions</strong><small>Deans, chairs and placement teams</small></span></a><a href="/students"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5-9 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span><strong>Students</strong><small>Five capability pillars to perform</small></span></a></div></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-proof">Mentors<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel one-col" id="panel-proof"><a href="/mentors"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 20c0-4 2-6 2-8-2 0-4-1-4-3 3-2 4-5 6-6l1-1 1 2c3 1 4 5 4 9 0 3-1 5-1 7z"/><path d="M6 20h12"/></svg></span><span><strong>The Mentors</strong><small>IIM alumni who lead every sprint</small></span></a><a href="/experience"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20c-3-3-4-8-1-13M17 20c3-3 4-8 1-13"/><path d="m12 8 1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z"/></svg></span><span><strong>Track Record</strong><small>Student ecosystems built across IIMs</small></span></a></div></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-tools">Tools<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel one-col" id="panel-tools"><a href="/ResumeFitScore"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span><span><strong>Resume Fit Score™</strong><small>Check your resume against a target role</small></span></a><a href="/getreferred"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12l4-4 4 3 4-3 4 4-8 7z"/></svg></span><span><strong>Get Referred™</strong><small>Route your profile to IIM alumni</small></span></a><div class="panel-foot"><span>Built for students &amp; working professionals</span></div></div></li></ul>
+      </nav>
+      <div class="mcc-actions">
+        <a href="/contact" class="btn btn-primary btn-sm mcc-cta">Book a pilot</a>
+        <button class="mcc-burger" aria-label="Open menu" aria-expanded="false" aria-controls="mcc-drawer"><span></span></button>
+      </div>
+    </div>
+    <span class="mcc-progress" aria-hidden="true"></span>
+  </header>
+  <div class="mcc-drawer" id="mcc-drawer" aria-label="Menu">
+    <a href="/" class="">Home</a>
+    <a href="/readiness-gap" class="">The Gap</a><h6>Method</h6><a href="/framework">The 6-Stage Framework<small>From diagnosis to measurable readiness</small></a><a href="/career-clinic">Career Clinic<small>The 5-day accelerator for cohorts</small></a><a href="/career-clinic/readiness-score">Career Readiness Score™<small>Seven dimensions, one readiness view</small></a><a href="/career-clinic/placement-plan">Placement Plan™<small>A 30-day route for every student</small></a><h6>Who It's For</h6><a href="/institutions">Institutions<small>Deans, chairs and placement teams</small></a><a href="/students">Students<small>Five capability pillars to perform</small></a><h6>Mentors</h6><a href="/mentors">The Mentors<small>IIM alumni who lead every sprint</small></a><a href="/experience">Track Record<small>Student ecosystems built across IIMs</small></a><h6>Tools</h6><a href="/ResumeFitScore">Resume Fit Score™<small>Check your resume against a target role</small></a><a href="/getreferred">Get Referred™<small>Route your profile to IIM alumni</small></a>
+    <a href="/contact" class="btn btn-primary btn-lg">Book a pilot</a>
+  </div>
+
+
+<main id="main">
+  <!-- PAGE HERO -->
+  <section class="page-hero auth-hero">
+    <div class="page-hero-bg"></div>
+    <div class="container">
+      <nav class="mcc-crumbs" aria-label="Breadcrumb"><a href="/"><span class="ball" aria-hidden="true"></span>Home</a><span class="sep" aria-hidden="true"></span><span aria-current="page">Sign in</span></nav>
+      <div class="auth-grid">
+        <div class="page-hero-content">
+          <div class="section-eyebrow">STUDENTS &amp; INSTITUTIONS</div>
+          <h1 class="page-hero-title">Welcome back to <span class="em">the table.</span></h1>
+          <p class="page-hero-sub">One sign-in for Resume Fit Score™, Get Referred™ and your Career Readiness Score™.</p>
+          <div class="auth-art" data-engraving="key" aria-hidden="true"></div>
+        </div>
+
+        <div class="auth-card" id="auth-card">
+          <!-- STATE 1: SIGN IN -->
+          <form class="auth-form" id="auth-form" novalidate>
+            <div class="auth-tabs" role="tablist" aria-label="Account type">
+              <button type="button" role="tab" class="auth-tab is-active" aria-selected="true" data-role="student">Student</button>
+              <button type="button" role="tab" class="auth-tab" aria-selected="false" data-role="institution">Institution</button>
+              <span class="auth-tab-ink" aria-hidden="true"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="auth-email" data-label-student>Email</label>
+              <input type="email" id="auth-email" name="email" autocomplete="email" placeholder="you@school.edu" required>
+              <span class="field-hint" id="auth-email-hint" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label for="auth-password">Password</label>
+              <div class="pw-wrap">
+                <input type="password" id="auth-password" name="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required>
+                <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+              <span class="field-hint" id="auth-pw-hint" aria-live="polite"></span>
+            </div>
+            <div class="auth-row">
+              <label class="check"><input type="checkbox" name="remember" checked> <span>Keep me signed in</span></label>
+              <button type="button" class="link-btn" id="auth-forgot">Forgot password?</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg auth-submit"><span class="label">Sign in</span><span class="spinner" aria-hidden="true"></span></button>
+            <div class="auth-or"><span>or</span></div>
+            <button type="button" class="btn btn-outline-forest btn-lg auth-google" id="auth-google">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+              Continue with Google
+            </button>
+            <p class="auth-note" role="note">Demo sign-in: any email and a 6+ character password will work. Nothing leaves this browser.</p>
+          </form>
+
+          <!-- STATE 2: SIGNED IN -->
+          <div class="auth-done" id="auth-done" hidden>
+            <div class="auth-done-ball" aria-hidden="true"></div>
+            <h2 class="auth-done-title">You're in, <span id="auth-name">friend</span>.</h2>
+            <p class="auth-done-sub" id="auth-done-sub">Pick up where you left off.</p>
+            <div class="auth-next">
+              <a href="/ResumeFitScore" class="auth-next-item"><span class="ico"><svg class="tk-ico tk-ico--fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 16.2a8 8 0 0 1 15.6 0" stroke-width="1.5"/><path d="M6.4 15.6a5.8 5.8 0 0 1 11.2 0" stroke-width=".55" stroke-dasharray=".5 1.25"/><path d="M4.9 11.6l1.3.6M8 7.9l.8 1.2M12 6.6v1.4M16 7.9l-.8 1.2M19.1 11.6l-1.3.6" stroke-width="1.1"/><path d="M3 18.6h18" stroke-width="1"/><path d="M6 20.4h12" stroke-width=".6" opacity=".7"/><g class="tk-needle"><path d="M12 16.2l4.1-5.6" stroke-width="1.5"/></g><circle cx="12" cy="16.2" r="1.45" fill="currentColor" stroke="none"/></svg></span><span><strong>Resume Fit Score™</strong><small>Check your resume against a target role</small></span></a>
+              <a href="/getreferred" class="auth-next-item"><span class="ico"><svg class="tk-ico tk-ico--ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="tk-letter"><path d="M7 4.6h10v6.2" stroke-width="1"/><path d="M9 7h6M9 8.9h4.2" stroke-width=".7" opacity=".85"/></g><path d="M3.6 10.4h16.8v9.2H3.6z" stroke-width="1.4"/><path d="M3.6 10.6l8.4 5.6 8.4-5.6" stroke-width="1.2"/><path d="M3.9 19.3l5.6-4.6M20.1 19.3l-5.6-4.6" stroke-width=".6" opacity=".7"/><circle class="tk-seal" cx="12" cy="16.4" r="2.5" fill="currentColor" stroke="none"/><path d="M12 15.1l.42.86.94.13-.68.66.16.94-.84-.44-.84.44.16-.94-.68-.66.94-.13z" fill="var(--felt-mid,#073D32)" stroke="none"/></svg></span><span><strong>Get Referred™</strong><small>Route your profile to IIM alumni</small></span></a>
+              <a href="/career-clinic/readiness-score" class="auth-next-item"><span class="ico">◎</span><span><strong>Career Readiness Score™</strong><small>See the seven dimensions</small></span></a>
+            </div>
+            <button type="button" class="link-btn" id="auth-signout">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var form = document.getElementById('auth-form'), done = document.getElementById('auth-done');
+    var email = document.getElementById('auth-email'), pw = document.getElementById('auth-password');
+    var role = 'student';
+    var tabs = [].slice.call(document.querySelectorAll('.auth-tab'));
+    function showDone(u) {
+      form.hidden = true; done.hidden = false;
+      document.getElementById('auth-name').textContent = (u.name || 'friend').split(' ')[0];
+      document.getElementById('auth-done-sub').textContent = u.role === 'institution' ? 'Your institution workspace is ready. Start with the cohort tools below.' : 'Pick up where you left off.';
+    }
+    try { var u = JSON.parse(localStorage.getItem('mcc_user') || 'null'); if (u && u.name) showDone(u); } catch (e) {}
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.classList.remove('is-active'); x.setAttribute('aria-selected', 'false'); });
+        t.classList.add('is-active'); t.setAttribute('aria-selected', 'true'); role = t.dataset.role;
+        form.style.setProperty('--tab', i);
+        email.placeholder = role === 'institution' ? 'name@institution.edu' : 'you@school.edu';
+        document.querySelector('[data-label-student]').textContent = role === 'institution' ? 'Official institutional email' : 'Email';
+      });
+    });
+    document.querySelector('.pw-toggle').addEventListener('click', function () {
+      var show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
+      this.textContent = show ? 'Hide' : 'Show'; this.setAttribute('aria-pressed', show ? 'true' : 'false'); this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+    document.getElementById('auth-forgot').addEventListener('click', function () {
+      var h = document.getElementById('auth-email-hint');
+      h.textContent = email.value ? 'Demo mode: a reset link would be sent to ' + email.value + '.' : 'Enter your email first, then we can send a reset link.';
+      h.className = 'field-hint is-info'; email.focus();
+    });
+    document.getElementById('auth-google').addEventListener('click', function () { email.value = email.value || 'student@demo.mycareercompany.com'; pw.value = pw.value || 'demo-pass'; form.requestSubmit(); });
+    function check() {
+      var ok = true, eh = document.getElementById('auth-email-hint'), ph = document.getElementById('auth-pw-hint');
+      if (!email.validity.valid) { eh.textContent = email.value ? 'That email looks incomplete — check the part after @.' : 'Enter your email to continue.'; eh.className = 'field-hint is-error'; email.setAttribute('aria-invalid', 'true'); ok = false; }
+      else { eh.textContent = ''; email.removeAttribute('aria-invalid'); }
+      if (!pw.validity.valid) { ph.textContent = 'Use at least 6 characters.'; ph.className = 'field-hint is-error'; pw.setAttribute('aria-invalid', 'true'); ok = false; }
+      else { ph.textContent = ''; pw.removeAttribute('aria-invalid'); }
+      return ok;
+    }
+    email.addEventListener('blur', function () { if (email.value) check(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!check()) { form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); return; }
+      var btn = form.querySelector('.auth-submit'); btn.classList.add('is-loading'); btn.disabled = true; btn.querySelector('.label').textContent = 'Signing in';
+      setTimeout(function () {
+        var local = email.value.split('@')[0].replace(/[._-]+/g, ' ').replace(/\d+/g, '').trim();
+        var name = local.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) || 'Friend';
+        var user = { name: name, email: email.value, role: role, at: Date.now() };
+        try { localStorage.setItem('mcc_user', JSON.stringify(user)); } catch (err) {}
+        btn.classList.remove('is-loading'); btn.disabled = false; btn.querySelector('.label').textContent = 'Sign in';
+        showDone(user);
+        document.querySelectorAll('[data-auth-slot]').forEach(function (a) { a.innerHTML = '<span class="mcc-avatar" aria-hidden="true">' + name.slice(0, 1) + '</span><span>' + name.split(' ')[0] + '</span>'; });
+      }, 700);
+    });
+    document.getElementById('auth-signout').addEventListener('click', function () {
+      try { localStorage.removeItem('mcc_user'); } catch (e) {}
+      done.hidden = true; form.hidden = false; email.value = ''; pw.value = ''; email.focus();
+      document.querySelectorAll('[data-auth-slot]').forEach(function (a) { a.textContent = 'Sign in'; });
+    });
+  })();
+  </script>
+
+</main>
+
+  <!-- GLOBAL FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main-grid">
+        <div>
+          <a href="/" class="mcc-lockup" style="margin-bottom:18px;" aria-label="My Career Company — home">
+            <span class="mcc-mark"><img src="/assets/brand-emblem-sm.webp" alt="" width="290" height="356" decoding="async"></span>
+            <span class="mcc-word"><b>My Career</b><span>Company</span></span>
+          </a>
+          <div class="brand-tagline" style="margin-bottom:14px;">PEOPLE | GUIDANCE | OPPORTUNITIES</div>
+          <p class="footer-brand-summary">
+            The career-readiness partner that helps business schools convert fragmented student preparation into structured, measurable placement readiness.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title">METHODOLOGY</div>
+          <div class="footer-divider-thin"></div>
+          <div class="footer-nav-list">
+            <a href="/readiness-gap" class="footer-nav-link">The Readiness Gap</a>
+            <a href="/framework" class="footer-nav-link">6-Stage Framework</a>
+            <a href="/career-clinic" class="footer-nav-link">Career Clinic</a>
+            <a href="/career-clinic/readiness-score" class="footer-nav-link">Career Readiness Score™</a>
+            <a href="/career-clinic/placement-plan" class="footer-nav-link">Personal Placement Plan™</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">ECOSYSTEM</div>
+          <div class="footer-divider-thin"></div>
+          <div class="footer-nav-list">
+            <a href="/students" class="footer-nav-link">Students</a>
+            <a href="/institutions" class="footer-nav-link">Institutions</a>
+            <a href="/mentors" class="footer-nav-link">Mentors</a>
+            <a href="/experience" class="footer-nav-link">Experience</a>
+            <a href="/contact" class="footer-nav-link">Book Institutional Pilot</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">INSTITUTIONAL DESK</div>
+          <div class="footer-divider-thin"></div>
+          <div class="footer-contact-details">
+            <div>Phone: <a href="tel:+918145295101">+91 8145295101</a></div>
+            <div>Email: <a href="mailto:support@mycareercompany.com">support@mycareercompany.com</a></div>
+            <div>Website: <a href="https://www.mycareercompany.com" target="_blank" rel="noopener">www.mycareercompany.com</a></div>
+            <div style="margin-top:10px;">
+              <a href="/contact" class="btn btn-outline-gold btn-sm" style="width:100%;">Book Institutional Pilot</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-legal-bar">
+        <div>© 2026 My Career Company. All rights reserved.</div>
+        <div>Career Clinic is complementary to institutional placement cells. No guaranteed placement claims.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/vendor/gsap.min.js" defer></script>
+  <script src="/js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/js/engravings.js?v=20261108" defer></script>
+  <script src="/js/table.js?v=20261108" defer></script>
+
+</body>
+</html>

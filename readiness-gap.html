@@ -1,54 +1,60 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>try{var a=JSON.parse(localStorage.getItem("mcc_a11y")||"{}");for(var k in a)document.documentElement.setAttribute("data-a11y-"+k,a[k]);}catch(e){}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>The Readiness Gap | My Career Company</title>
   <meta name="description" content="Why conventional preparation does not automatically translate into placement readiness. The recruitment disconnect between student inputs and corporate recruiter expectations.">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=20261103a">
+  <link rel="preload" href="/assets/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/montserrat-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#052B23">
+  <link rel="stylesheet" href="/css/style.css?v=20261108">
+  <link rel="stylesheet" href="/css/table.css?v=20261108">
 </head>
-<body>
+<body class="route-readiness-gap" data-route="/readiness-gap">
+  <a class="skip-to-content" href="#main">Skip to content</a>
+  <div class="table-lamp" aria-hidden="true"></div>
+  <div class="mcc-loader" id="mcc-loader" aria-hidden="true">
+    <div class="mcc-loader-inner">
+      <img class="mcc-loader-logo" src="/assets/brand-emblem-sm.webp" alt="My Career Company" width="52" height="64"><div class="mcc-loader-kicker">My Career Company</div>
+      <div class="mcc-loader-label" id="mcc-loader-label"></div>
+      <div class="mcc-loader-track"><span class="mcc-loader-ball"></span></div>
+    </div>
+  </div>
 
   <!-- GLOBAL NAVIGATION HEADER -->
-  <header class="site-header" id="site-header">
-    <div class="container header-container">
-      <a href="/" class="brand-wrapper" aria-label="My Career Company Home">
-        <img src="/assets/brand-logo.png" alt="My Career Company" class="brand-logo-img" width="80" height="64">
+  <header class="mcc-header" id="site-header">
+    <div class="mcc-header-inner">
+      <a href="/" class="mcc-lockup" aria-label="My Career Company — home">
+        <span class="mcc-mark"><img src="/assets/brand-emblem-sm.webp" alt="" width="290" height="356" decoding="async"></span>
+        <span class="mcc-word"><b>My Career</b><span>Company</span></span>
       </a>
-
-      <nav class="nav-menu" id="primary-nav" aria-label="Main Navigation">
-        <a href="/" class="nav-link">Home</a>
-        <a href="/readiness-gap" class="nav-link active">Readiness Gap</a>
-        <a href="/framework" class="nav-link">Framework</a>
-        <a href="/career-clinic" class="nav-link">Career Clinic</a>
-        <a href="/students" class="nav-link">Students</a>
-        <a href="/institutions" class="nav-link">Institutions</a>
-        <a href="/leadership" class="nav-link">Leadership</a>
-        <a href="/experience" class="nav-link">Experience</a>
-        <a href="/contact" class="btn btn-primary btn-sm mobile-pilot-btn">Book Institutional Pilot</a>
+      <nav class="mcc-nav" aria-label="Main navigation">
+        <ul><li class="mcc-nav-item"><a class="mcc-nav-link is-current" href="/readiness-gap" aria-current="page">The Gap</a></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-method">Method<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel" id="panel-method"><a href="/framework"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M11 7 6 21M13 7l5 14M8 15h8"/></svg></span><span><strong>The 6-Stage Framework</strong><small>From diagnosis to measurable readiness</small></span></a><a href="/career-clinic"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9"/></svg></span><span><strong>Career Clinic</strong><small>The 5-day accelerator for cohorts</small></span></a><a href="/career-clinic/readiness-score"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-6"/></svg></span><span><strong>Career Readiness Score™</strong><small>Seven dimensions, one readiness view</small></span></a><a href="/career-clinic/placement-plan"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><strong>Placement Plan™</strong><small>A 30-day route for every student</small></span></a><div class="panel-foot"><span>New here? Start with why readiness matters.</span><a href="/readiness-gap">See the gap</a></div></div></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-for">Who It's For<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel one-col" id="panel-for"><a href="/institutions"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/></svg></span><span><strong>Institutions</strong><small>Deans, chairs and placement teams</small></span></a><a href="/students"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5-9 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span><strong>Students</strong><small>Five capability pillars to perform</small></span></a></div></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-proof">Mentors<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel one-col" id="panel-proof"><a href="/mentors"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 20c0-4 2-6 2-8-2 0-4-1-4-3 3-2 4-5 6-6l1-1 1 2c3 1 4 5 4 9 0 3-1 5-1 7z"/><path d="M6 20h12"/></svg></span><span><strong>The Mentors</strong><small>IIM alumni who lead every sprint</small></span></a><a href="/experience"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20c-3-3-4-8-1-13M17 20c3-3 4-8 1-13"/><path d="m12 8 1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z"/></svg></span><span><strong>Track Record</strong><small>Student ecosystems built across IIMs</small></span></a></div></li><li class="mcc-nav-item"><button class="mcc-nav-trigger" aria-expanded="false" aria-controls="panel-tools">Tools<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="mcc-panel one-col" id="panel-tools"><a href="/ResumeFitScore"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span><span><strong>Resume Fit Score™</strong><small>Check your resume against a target role</small></span></a><a href="/getreferred"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12l4-4 4 3 4-3 4 4-8 7z"/></svg></span><span><strong>Get Referred™</strong><small>Route your profile to IIM alumni</small></span></a><div class="panel-foot"><span>Built for students &amp; working professionals</span></div></div></li></ul>
       </nav>
-
-      <div class="header-actions">
-        <a href="/contact" class="btn btn-primary" id="nav-pilot-cta">Book Institutional Pilot</a>
-        <button class="mobile-menu-btn" aria-label="Toggle navigation menu" id="mobile-toggle-btn">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="4" y1="6" x2="20" y2="6"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="18" x2="20" y2="18"></line>
-          </svg>
-        </button>
+      <div class="mcc-actions">
+        <a href="/contact" class="btn btn-primary btn-sm mcc-cta">Book a pilot</a>
+        <button class="mcc-burger" aria-label="Open menu" aria-expanded="false" aria-controls="mcc-drawer"><span></span></button>
       </div>
     </div>
+    <span class="mcc-progress" aria-hidden="true"></span>
   </header>
+  <div class="mcc-drawer" id="mcc-drawer" aria-label="Menu">
+    <a href="/" class="">Home</a>
+    <a href="/readiness-gap" class="is-current">The Gap</a><h6>Method</h6><a href="/framework">The 6-Stage Framework<small>From diagnosis to measurable readiness</small></a><a href="/career-clinic">Career Clinic<small>The 5-day accelerator for cohorts</small></a><a href="/career-clinic/readiness-score">Career Readiness Score™<small>Seven dimensions, one readiness view</small></a><a href="/career-clinic/placement-plan">Placement Plan™<small>A 30-day route for every student</small></a><h6>Who It's For</h6><a href="/institutions">Institutions<small>Deans, chairs and placement teams</small></a><a href="/students">Students<small>Five capability pillars to perform</small></a><h6>Mentors</h6><a href="/mentors">The Mentors<small>IIM alumni who lead every sprint</small></a><a href="/experience">Track Record<small>Student ecosystems built across IIMs</small></a><h6>Tools</h6><a href="/ResumeFitScore">Resume Fit Score™<small>Check your resume against a target role</small></a><a href="/getreferred">Get Referred™<small>Route your profile to IIM alumni</small></a>
+    <a href="/contact" class="btn btn-primary btn-lg">Book a pilot</a>
+  </div>
 
+
+<main id="main">
   <!-- PAGE HERO -->
   <section class="page-hero">
     <div class="page-hero-bg"></div>
     <div class="container">
+        <div class="hero-engraving" data-engraving="bridge" aria-hidden="true"></div>
+      <nav class="mcc-crumbs" aria-label="Breadcrumb"><a href="/"><span class="ball" aria-hidden="true"></span>Home</a><span class="sep" aria-hidden="true"></span><span aria-current="page">The Readiness Gap</span></nav>
       <div class="page-hero-content">
         <div class="section-eyebrow">RICH INPUTS. MULTIPLE SOURCES.</div>
         <h1 class="page-hero-title">The Readiness Gap</h1>
@@ -63,12 +69,12 @@
   <div class="subhero-action-bar">
     <div class="container subhero-action-container">
       <a href="/ResumeFitScore" class="btn-fitscore-subhero" id="subheroFitScoreBtn" aria-label="CHECK YOUR RESUME FIT SCORE TM NOW">
-        <span class="btn-fitscore-icon">⚡</span>
+        <span class="btn-fitscore-icon"><svg class="tk-ico tk-ico--fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 16.2a8 8 0 0 1 15.6 0" stroke-width="1.5"/><path d="M6.4 15.6a5.8 5.8 0 0 1 11.2 0" stroke-width=".55" stroke-dasharray=".5 1.25"/><path d="M4.9 11.6l1.3.6M8 7.9l.8 1.2M12 6.6v1.4M16 7.9l-.8 1.2M19.1 11.6l-1.3.6" stroke-width="1.1"/><path d="M3 18.6h18" stroke-width="1"/><path d="M6 20.4h12" stroke-width=".6" opacity=".7"/><g class="tk-needle"><path d="M12 16.2l4.1-5.6" stroke-width="1.5"/></g><circle cx="12" cy="16.2" r="1.45" fill="currentColor" stroke="none"/></svg></span>
         <span class="btn-fitscore-text">CHECK YOUR RESUME FIT SCORE™ NOW</span>
         <span class="btn-fitscore-arrow">&rarr;</span>
       </a>
       <a href="/getreferred" class="btn-fitscore-subhero" id="subheroGetReferredBtn" aria-label="GET REFERRED TM BY IIM ALUMNI">
-        <span class="btn-fitscore-icon">🤝</span>
+        <span class="btn-fitscore-icon"><svg class="tk-ico tk-ico--ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="tk-letter"><path d="M7 4.6h10v6.2" stroke-width="1"/><path d="M9 7h6M9 8.9h4.2" stroke-width=".7" opacity=".85"/></g><path d="M3.6 10.4h16.8v9.2H3.6z" stroke-width="1.4"/><path d="M3.6 10.6l8.4 5.6 8.4-5.6" stroke-width="1.2"/><path d="M3.9 19.3l5.6-4.6M20.1 19.3l-5.6-4.6" stroke-width=".6" opacity=".7"/><circle class="tk-seal" cx="12" cy="16.4" r="2.5" fill="currentColor" stroke="none"/><path d="M12 15.1l.42.86.94.13-.68.66.16.94-.84-.44-.84.44.16-.94-.68-.66.94-.13z" fill="var(--felt-mid,#073D32)" stroke="none"/></svg></span>
         <span class="btn-fitscore-text">GET REFERRED™ BY IIM ALUMNI</span>
         <span class="btn-fitscore-arrow">&rarr;</span>
       </a>
@@ -76,8 +82,8 @@
   </div>
 
   <!-- MAIN COMPARISON SECTION -->
-  <section class="home-section" style="background:var(--color-ivory);">
-    <div class="container">
+  <section class="home-section on-sheet" style="background:var(--color-ivory);">
+    <div class="container" data-reveal="sheet">
       <div class="section-header-centered">
         <span class="section-eyebrow dark">THE RECRUITMENT DISCONNECT</span>
         <h2 class="section-heading">Fragmented Inputs vs Boardroom Criteria</h2>
@@ -220,14 +226,33 @@
     </div>
   </section>
 
+</main>
+
+  <!-- GUIDED PATH -->
+  <section class="mcc-next" aria-label="Continue">
+    <div class="container">
+      <a class="mcc-next-card" href="/framework">
+        <span class="step" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="trk" cx="24" cy="24" r="21"/><circle class="fil" cx="24" cy="24" r="21" style="--c:131.9;--o:105.6"/></svg><b>02</b><small>/10</small></span>
+        <span>
+          <span class="kicker">Next on the table · Step 2 of 10</span>
+          <span class="title" style="display:block">The Framework</span>
+          <span class="desc" style="display:block">Six stages, diagnosis to readiness</span>
+        </span>
+        <span class="cue" aria-hidden="true"><span class="cue-l">Next</span><span class="cue-a"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+      </a>
+    </div>
+  </section>
+
   <!-- GLOBAL FOOTER -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-main-grid">
         <div>
-          <a href="/" class="brand-wrapper" style="margin-bottom:14px; display:inline-block;" aria-label="My Career Company Home">
-            <img src="/assets/brand-logo.png" alt="My Career Company" class="brand-logo-footer" width="88" height="70">
+          <a href="/" class="mcc-lockup" style="margin-bottom:18px;" aria-label="My Career Company — home">
+            <span class="mcc-mark"><img src="/assets/brand-emblem-sm.webp" alt="" width="290" height="356" decoding="async"></span>
+            <span class="mcc-word"><b>My Career</b><span>Company</span></span>
           </a>
+          <div class="brand-tagline" style="margin-bottom:14px;">PEOPLE | GUIDANCE | OPPORTUNITIES</div>
           <p class="footer-brand-summary">
             The career-readiness partner that helps business schools convert fragmented student preparation into structured, measurable placement readiness.
           </p>
@@ -251,7 +276,7 @@
           <div class="footer-nav-list">
             <a href="/students" class="footer-nav-link">Students</a>
             <a href="/institutions" class="footer-nav-link">Institutions</a>
-            <a href="/leadership" class="footer-nav-link">Leadership</a>
+            <a href="/mentors" class="footer-nav-link">Mentors</a>
             <a href="/experience" class="footer-nav-link">Experience</a>
             <a href="/contact" class="footer-nav-link">Book Institutional Pilot</a>
           </div>
@@ -279,5 +304,10 @@
   </footer>
 
   <script src="/js/app.js"></script>
+  <script src="/js/vendor/gsap.min.js" defer></script>
+  <script src="/js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/js/engravings.js?v=20261108" defer></script>
+  <script src="/js/table.js?v=20261108" defer></script>
+
 </body>
 </html>

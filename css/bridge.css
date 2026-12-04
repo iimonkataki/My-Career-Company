@@ -1,0 +1,32 @@
+/* ==========================================================================
+   PRODUCT BRIDGE — ties Resume Fit Score™ and Get Referred™ back to the main site.
+   Loaded by both product apps. Adds a wayfinding strip and the table texture;
+   does not touch app layout, auth, or logic.
+   ========================================================================== */
+.mcc-bridge {
+  position: relative; z-index: 2147483000; /* stays above app overlays so visitors can always get back */
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px clamp(14px, 3vw, 32px);
+  font-family: 'Montserrat', system-ui, sans-serif; font-size: 12px; letter-spacing: .02em;
+  color: rgba(248,246,239,.78);
+  background: #031C17 url('/assets/felt-grain.webp'); background-size: 384px;
+  border-bottom: 1px solid rgba(212,175,124,.35);
+}
+.mcc-bridge a { color: rgba(248,246,239,.86); text-decoration: none; transition: color .2s; }
+.mcc-bridge a:hover, .mcc-bridge a:focus-visible { color: #F0D7B2; }
+.mcc-bridge a:focus-visible { outline: 2px solid #D4AF7C; outline-offset: 3px; border-radius: 4px; }
+.mcc-bridge-crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mcc-bridge-crumbs .sep { width: 4px; height: 4px; border-radius: 50%; background: #D4AF7C; opacity: .7; flex: 0 0 auto; }
+.mcc-bridge-crumbs [aria-current] { color: #F0D7B2; font-weight: 600; }
+.mcc-bridge-mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+.mcc-bridge-mark i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #073D32; box-shadow: 0 0 0 1px rgba(240,215,178,.8); }
+.mcc-bridge-mark i img { width: 11px; height: auto; display: block; }
+.mcc-bridge-switch { display: flex; gap: 6px; flex: 0 0 auto; }
+.mcc-bridge-switch a { padding: 5px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(212,175,124,.35); white-space: nowrap; }
+.mcc-bridge-switch a[aria-current] { background: #D4AF7C; color: #031C17; box-shadow: none; font-weight: 600; }
+.mcc-bridge-switch a:not([aria-current]):hover { box-shadow: inset 0 0 0 1px rgba(240,215,178,.9); }
+body.has-mcc-bridge { background-image: url('/assets/felt-grain.webp'), radial-gradient(circle at 50% 0%, #0C4E40 0%, #073D32 45%, #042720 100%) !important; background-size: 384px, auto !important; }
+@media (max-width: 640px) {
+  .mcc-bridge-crumbs .hide-sm, .mcc-bridge-crumbs .hide-sm + .sep { display: none; }
+  .mcc-bridge-switch a { padding: 4px 9px; }
+}

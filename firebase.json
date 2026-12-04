@@ -97,6 +97,10 @@
         "destination": "/institutions.html"
       },
       {
+        "source": "/mentors",
+        "destination": "/leadership.html"
+      },
+      {
         "source": "/leadership",
         "destination": "/leadership.html"
       },
@@ -107,6 +111,10 @@
       {
         "source": "/contact",
         "destination": "/contact.html"
+      },
+      {
+        "source": "/login",
+        "destination": "/login.html"
       },
       {
         "source": "/readiness-score",
