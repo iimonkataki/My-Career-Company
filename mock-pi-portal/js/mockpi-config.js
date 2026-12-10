@@ -1,7 +1,7 @@
 /* MockPI portal configuration · edit the two PASTE values during setup (see docs/MOCKPI_SETUP.md). */
 window.MOCKPI_CONFIG = {
   // 1. The Apps Script web-app URL (deployed from support@mycareercompany.com), ends with /exec
-  BACKEND_URL: 'PASTE_THE_APPS_SCRIPT_EXEC_URL_HERE',
+  BACKEND_URL: 'https://script.google.com/macros/s/AKfycbyd9YYLlRUd2ZP5EiH_KSiPkMJ0RGL0HSs36f1pVZtLMVxAL3w94vT8DGEf9Li3A4L_yA/exec',
 
   // 2. Firebase web config: the SAME project and values the Resume Fit Score portal already uses
   //    (copy the firebaseConfig object from career-clinic-resume-checker). Only Google sign-in is used.
