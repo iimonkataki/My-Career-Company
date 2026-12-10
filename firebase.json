@@ -60,7 +60,10 @@
       "CRS_PRIVATE/**",
       "CareerReadinessScore_BUNDLE.txt",
       "install-crs.cjs",
-      "crs-backup/**"
+      "crs-backup/**",
+      "mock-pi-portal/server/**",
+      "mock-pi-portal/test/**",
+      "mock-pi-portal/docs/**"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
@@ -195,6 +198,14 @@
       {
         "source": "/ResumeFitScore/**",
         "destination": "/career-clinic-resume-checker/index.html"
+      },
+      {
+        "source": "/MockPI",
+        "destination": "/mock-pi-portal/index.html"
+      },
+      {
+        "source": "/MockPI/**",
+        "destination": "/mock-pi-portal/index.html"
       }
     ],
     "headers": [
@@ -278,6 +289,11 @@
       {
         "source": "/career-readiness-score",
         "destination": "/CareerReadinessScore",
+        "type": 301
+      },
+      {
+        "source": "/mockpi",
+        "destination": "/MockPI",
         "type": 301
       }
     ],

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MockPI · Mock Personal Interview Portal | My Career Company</title>
+  <link rel="icon" type="image/png" href="/career-clinic-resume-checker/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <!-- Same design system as the Resume Fit Score portal (header, tabs, user pill, sign-in gate, buttons, colours, font) -->
+  <link rel="stylesheet" href="/career-clinic-resume-checker/style.css">
+  <!-- MockPI-only components (all classes start with mp-); header/tab/pill/gate fallbacks apply only if the RFS stylesheet is missing -->
+  <link rel="stylesheet" href="/mock-pi-portal/css/portal.css?v=1.2">
+</head>
+<body>
+  <!-- ============ HEADER (same structure as /ResumeFitScore) ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-container">
+      <!-- MOCKPI:HEADER-BRAND START -->
+      <div class="header-brand-group">
+        <a href="https://www.mycareercompany.com" target="_blank" rel="noopener" class="logo-anchor" title="My Career Company">
+          <img src="/career-clinic-resume-checker/brand-logo.png" alt="My Career Company" id="headerLogo" class="brand-logo" onerror="this.src='/career-clinic-resume-checker/logo.png';">
+        </a>
+        <div class="header-brand-text">
+          <span class="program-title">CAREER CLINIC</span>
+          <span class="program-sep">&bull;</span>
+          <span class="program-tagline">MOCKPI&trade;</span>
+        </div>
+      </div>
+      <!-- MOCKPI:HEADER-BRAND END -->
+      <nav class="header-nav" id="headerNav" aria-label="Portal Navigation">
+        <button type="button" class="nav-tab active" id="navBtnDiagnostic" data-tab="diag"><span class="nav-icon">🔬</span><span class="nav-text">Diagnostic Engine</span></button>
+        <button type="button" class="nav-tab" id="navBtnRepository" data-tab="repo" style="display:none"><span class="nav-icon">📁</span><span class="nav-text">PI Report Repository</span></button>
+        <button type="button" class="nav-tab" id="navBtnAccess" data-tab="access" style="display:none"><span class="nav-icon">🔑</span><span class="nav-text">Access</span></button>
+      </nav>
+      <div class="header-user-widget" id="headerUserWidget"></div>
+    </div>
+  </header>
+
+  <!-- ============ SIGN-IN GATE (same IDs as the RFS gate) ============ -->
+  <div id="authGateOverlay" class="auth-gate-overlay" role="dialog" aria-modal="true">
+    <div class="auth-gate-container">
+      <!-- MOCKPI:AUTH-GATE START -->
+      <!-- Loading State (verifying Firebase session) -->
+      <div id="authGateLoading" class="auth-gate-card auth-gate-loading-card" style="display:flex">
+        <div class="spinner"></div>
+        <div class="auth-loading-text" id="authGateLoadingText">Checking access…</div>
+      </div>
+
+      <!-- Login Card (shown when unauthenticated) -->
+      <div id="authGateLoginCard" class="auth-gate-card" style="display:none">
+        <div class="auth-gate-brand">
+          <img src="/career-clinic-resume-checker/brand-logo.png" alt="My Career Company" id="gateLogo" class="auth-gate-logo-img" onerror="this.src='/career-clinic-resume-checker/logo.png';">
+          <div class="auth-gate-brand-meta">
+            <span class="auth-gate-org">MY CAREER COMPANY</span>
+            <span class="auth-gate-tagline">Career Clinic &bull; MockPI Portal</span>
+          </div>
+        </div>
+
+        <div class="auth-gate-content">
+          <div class="auth-gate-lock-icon" aria-hidden="true">🔒</div>
+          <h2 class="auth-gate-title">MockPI</h2>
+          <p class="auth-gate-desc">
+            Private portal for My Career Company co-founders and invited mentors.
+          </p>
+        </div>
+
+        <div class="auth-gate-action">
+          <button type="button" class="btn-auth-google" id="gateGoogleSignInBtn">
+            <svg class="google-icon" width="20" height="20" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Sign In with Google</span>
+          </button>
+        </div>
+
+        <div class="auth-gate-footer">
+          <span>Choose from all active Google accounts or add a new account</span>
+        </div>
+      </div>
+
+      <!-- Access Denied Card (shown when an unauthorized email signs in) -->
+      <div id="authGateErrorCard" class="auth-gate-card auth-gate-error-card" style="display:none">
+        <div class="auth-gate-brand">
+          <img src="/career-clinic-resume-checker/brand-logo.png" alt="My Career Company" class="auth-gate-logo-img" onerror="this.src='/career-clinic-resume-checker/logo.png';">
+          <div class="auth-gate-brand-meta">
+            <span class="auth-gate-org">MY CAREER COMPANY</span>
+            <span class="auth-gate-tagline">Career Clinic &bull; MockPI Portal</span>
+          </div>
+        </div>
+        <div class="auth-error-icon" aria-hidden="true">⛔</div>
+        <h2 class="auth-error-title">Access Denied</h2>
+        <p class="auth-error-desc">
+          The account <strong id="authDeniedEmailText" class="denied-email-highlight"></strong> <span id="authDeniedReason">does not have access to MockPI. Ask a co-founder to add you in the Access tab.</span>
+        </p>
+        <p class="auth-error-note">
+          Private portal for My Career Company co-founders and invited mentors. If you have an approved account, please select or add it below.
+        </p>
+
+        <div class="auth-gate-action">
+          <button type="button" class="btn-auth-google" id="gateTryAgainBtn">
+            <svg class="google-icon" width="20" height="20" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Switch Account / Add Another Google Account</span>
+          </button>
+        </div>
+      </div>
+      <!-- MOCKPI:AUTH-GATE END -->
+      <div id="gateLocalLogin" class="mp-local-login" style="display:none"></div>
+    </div>
+  </div>
+
+  <main class="main-content" id="mainApp" style="display:none">
+    <!-- ================= DIAGNOSTIC ENGINE ================= -->
+    <section id="mpPaneDiag" class="mp-pane">
+      <div class="mp-hero hero-section">
+        <span class="mp-eyebrow hero-eyebrow">Mock Personal Interview</span>
+        <h1 class="hero-title">Diagnostic Engine</h1>
+        <p class="hero-subtitle">Upload the candidate's resume, the interview transcript and the mentor evaluation form. MockPI builds the six-page student report with the same logic and layout as the BVIMSR reports.</p>
+      </div>
+      <div class="mp-seg" role="tablist"><button type="button" id="modeSingle" class="mp-on">Single candidate</button><button type="button" id="modeBulk">Bulk upload</button></div>
+
+      <div id="single" class="mp-card diagnostic-input-panel">
+        <h2>Generate one report</h2>
+        <div class="mp-drops">
+          <label class="mp-drop dropzone" id="dropResume"><input type="file" id="fResume" accept=".pdf,.docx"><span class="mp-drop-icon">📄</span><b>Resume</b><span>PDF or DOCX</span><em id="nResume">No file</em></label>
+          <label class="mp-drop dropzone" id="dropTranscript"><input type="file" id="fTranscript" accept=".pdf,.docx"><span class="mp-drop-icon">🎙️</span><b>Transcript</b><span>PDF or DOCX</span><em id="nTranscript">No file</em></label>
+          <label class="mp-drop dropzone" id="dropExcel"><input type="file" id="fExcel" accept=".xlsx"><span class="mp-drop-icon">📊</span><b>Mentor evaluation</b><span>Excel (.xlsx)</span><em id="nExcel">No file</em></label>
+        </div>
+        <div class="mp-row" id="pickRow" hidden>
+          <label class="mp-label">Candidate in the evaluation form <select class="form-select" id="selCandidate"></select></label>
+          <span id="pickNote" class="mp-muted mp-small"></span>
+        </div>
+        <div class="mp-row"><button type="button" class="mp-btn mp-btn-primary btn-primary" id="btnGenerate" disabled>Generate Report</button><span id="singleStatus" class="mp-muted"></span></div>
+        <ol id="singleSteps" class="mp-steps" hidden></ol>
+      </div>
+
+      <div id="bulk" class="mp-card diagnostic-input-panel" hidden>
+        <h2>Bulk upload</h2>
+        <p class="mp-muted">Drop all resumes and transcripts together (name them like <code>Candidate_Name_Resume.pdf</code> and <code>Candidate_Name_Transcript.docx</code>), plus one or more evaluation Excel files. Every candidate with both documents gets a report saved to the repository.</p>
+        <div class="mp-drops mp-two">
+          <label class="mp-drop mp-big dropzone" id="dropDocs"><input type="file" id="fDocs" accept=".pdf,.docx" multiple><span class="mp-drop-icon">🗂️</span><b>Resumes + transcripts</b><span>PDF or DOCX · many files</span><em id="nDocs">No files</em></label>
+          <label class="mp-drop mp-big dropzone" id="dropExcels"><input type="file" id="fExcels" accept=".xlsx" multiple><span class="mp-drop-icon">📊</span><b>Evaluation forms</b><span>Excel (.xlsx) · one or more</span><em id="nExcels">No files</em></label>
+        </div>
+        <div class="mp-row"><button type="button" class="mp-btn mp-btn-secondary btn-secondary" id="btnMatch" disabled>Match Files to Candidates</button><span id="bulkStatus" class="mp-muted"></span></div>
+        <div id="matchWrap" hidden>
+          <div class="mp-table-wrap"><table class="mp-grid access-table" id="matchTable"><thead><tr><th>Candidate</th><th>College</th><th>Resume</th><th>Transcript</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+          <p id="unmatched" class="mp-muted mp-small"></p>
+          <div class="mp-row"><button type="button" class="mp-btn mp-btn-primary btn-primary" id="btnBulkGo">Generate All</button><button type="button" class="mp-btn mp-btn-ghost btn-outline" id="btnBulkRetry" hidden>Retry Failed</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REPOSITORY ================= -->
+    <section id="mpPaneRepo" class="mp-pane" style="display:none">
+      <div class="mp-hero hero-section"><span class="mp-eyebrow hero-eyebrow">Mock Personal Interview</span><h1 class="hero-title">PI Report Repository</h1><p class="hero-subtitle">All student and institutional reports. Filter by college, tick reports and build an institutional report.</p></div>
+      <div class="mp-card diagnostic-input-panel">
+        <div class="mp-bar">
+          <h2>Student reports</h2>
+          <div class="mp-filters">
+            <select class="form-select" id="fltCollege"><option value="">All colleges</option></select>
+            <select class="form-select" id="fltStatus"><option value="">All statuses</option><option value="final">Final</option><option value="review">Needs review</option></select>
+            <input class="form-input-text" id="fltSearch" placeholder="Search name">
+            <button type="button" class="mp-btn mp-btn-ghost btn-outline" id="btnRefresh">Refresh</button>
+          </div>
+        </div>
+        <div class="mp-table-wrap"><table class="mp-grid access-table" id="repoTable"><thead><tr><th><input type="checkbox" id="chkAll"></th><th>Student</th><th>College</th><th>Domain</th><th>Score</th><th>Verdict</th><th>Interview</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="mp-selbar" id="selBar" hidden><span id="selCount"></span><button type="button" class="mp-btn mp-btn-primary btn-primary" id="btnInst">Generate Institutional Report</button></div>
+      </div>
+      <div class="mp-card diagnostic-input-panel">
+        <h2>Institutional reports</h2>
+        <div class="mp-table-wrap"><table class="mp-grid access-table" id="instTable"><thead><tr><th>College</th><th>Students</th><th>Created</th><th>By</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ================= ACCESS ================= -->
+    <section id="mpPaneAccess" class="mp-pane" style="display:none">
+      <div class="mp-hero hero-section"><span class="mp-eyebrow hero-eyebrow">Co-founders only</span><h1 class="hero-title">Access</h1><p class="hero-subtitle">Co-founders always have access. Add or remove anyone else here; changes apply immediately.</p></div>
+      <div class="mp-card diagnostic-input-panel">
+        <div id="health" class="mp-health"></div>
+        <div class="mp-row"><input class="form-input-text" id="newEmail" type="email" placeholder="name@example.com"><input class="form-input-text" id="newNote" placeholder="Note (optional), e.g. panelist"><button type="button" class="mp-btn mp-btn-primary btn-primary" id="btnGrant">Grant Access</button></div>
+        <h3>Co-founders</h3><ul id="cfList" class="mp-plain"></ul>
+        <h3>Other people</h3>
+        <div class="mp-table-wrap"><table class="mp-grid access-table" id="accTable"><thead><tr><th>Email</th><th>Status</th><th>Note</th><th>Granted by</th><th>Date</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODALS ================= -->
+  <div class="mp-modal" id="review" hidden>
+    <div class="mp-mbox">
+      <div class="mp-mhead"><h2 id="revTitle">Review report</h2><button type="button" class="mp-btn mp-btn-ghost btn-outline" id="revClose">Close</button></div>
+      <div class="mp-split"><div class="mp-form" id="revForm"></div><div class="mp-preview"><iframe id="revFrame" title="Report preview"></iframe></div></div>
+    </div>
+  </div>
+  <div class="mp-modal" id="viewer" hidden>
+    <div class="mp-mbox">
+      <div class="mp-mhead"><h2 id="viewTitle">Report</h2><div><button type="button" class="mp-btn mp-btn-primary btn-primary" id="viewPdf">Download PDF</button> <button type="button" class="mp-btn mp-btn-ghost btn-outline" id="viewClose">Close</button></div></div>
+      <div class="mp-preview mp-full"><iframe id="viewFrame" title="Report"></iframe></div>
+    </div>
+  </div>
+  <div class="mp-modal" id="instDlg" hidden>
+    <div class="mp-mbox">
+      <div class="mp-mhead"><h2>Institutional report</h2><button type="button" class="mp-btn mp-btn-ghost btn-outline" id="instClose">Close</button></div>
+      <div class="mp-split"><div class="mp-form" id="instForm"></div><div class="mp-preview"><iframe id="instFrame" title="Institutional preview"></iframe></div></div>
+    </div>
+  </div>
+  <div id="toast" class="mp-toast" hidden></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/mock-pi-portal/js/mockpi-config.js?v=1.2"></script>
+  <script src="/mock-pi-portal/js/mockpi-assets.js?v=1.2"></script>
+  <script src="/mock-pi-portal/js/mockpi-core.js?v=1.2"></script>
+  <script src="/mock-pi-portal/js/mockpi-render.js?v=1.2"></script>
+  <script src="/mock-pi-portal/js/mockpi-files.js?v=1.2"></script>
+  <script src="/mock-pi-portal/js/mockpi-writer.js?v=1.2"></script>
+  <script src="/mock-pi-portal/js/mockpi-app.js?v=1.2"></script>
+</body>
+</html>
