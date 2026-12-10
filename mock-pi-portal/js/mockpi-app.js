@@ -265,6 +265,7 @@
         S.single.evals = ev;
         $('selCandidate').innerHTML = ev.map(function (e, i) { return '<option value="' + i + '">' + esc(e.sheetName + ' · ' + e.college + ' · ' + e.domain + (e.rowProblems.length ? ' · ⚠ ' + e.rowProblems[0] : '')) + '</option>'; }).join('');
         show('pickRow', true); autoPick();
+        $('btnGenerate').disabled = !(S.single.resume && S.single.transcript && S.single.evals && S.single.evals.length);
       }).catch(function (er) { toast(er.message, true); });
     }
     if (inputId === 'fDocs') { S.bulk.docs = S.bulk.docs.concat(files); $('nDocs').textContent = S.bulk.docs.length + ' files'; $('dropDocs').classList.add('mp-has'); }
