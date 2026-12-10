@@ -56,7 +56,11 @@
       "career-clinic-resume-checker/update-*.js",
       "career-clinic-resume-checker/apply-*.js",
       "career-clinic-resume-checker/replace-*.js",
-      "career-clinic-resume-checker/rfs-architecture-diagram.*"
+      "career-clinic-resume-checker/rfs-architecture-diagram.*",
+      "CRS_PRIVATE/**",
+      "CareerReadinessScore_BUNDLE.txt",
+      "install-crs.cjs",
+      "crs-backup/**"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
@@ -127,6 +131,10 @@
       {
         "source": "/getreferred",
         "destination": "/get-referred/index.html"
+      },
+      {
+        "source": "/CareerReadinessScore",
+        "destination": "/career-readiness-score/index.html"
       },
       {
         "source": "/ResumeFitScore/style.css",
@@ -240,6 +248,36 @@
       {
         "source": "/getReferred",
         "destination": "/getreferred",
+        "type": 301
+      },
+      {
+        "source": "/careerreadinessscore",
+        "destination": "/CareerReadinessScore",
+        "type": 301
+      },
+      {
+        "source": "/CarreerReadinessScore",
+        "destination": "/CareerReadinessScore",
+        "type": 301
+      },
+      {
+        "source": "/carreerreadinessscore",
+        "destination": "/CareerReadinessScore",
+        "type": 301
+      },
+      {
+        "source": "/careerReadinessScore",
+        "destination": "/CareerReadinessScore",
+        "type": 301
+      },
+      {
+        "source": "/Careerreadinessscore",
+        "destination": "/CareerReadinessScore",
+        "type": 301
+      },
+      {
+        "source": "/career-readiness-score",
+        "destination": "/CareerReadinessScore",
         "type": 301
       }
     ],

@@ -48,3 +48,9 @@ getreferred-v*-backup/
 career-clinic-resume-checker/*_BUNDLE.txt
 career-clinic-resume-checker/*.zip
 career-clinic-resume-checker/install-getreferred-*.cjs
+
+# Career Readiness Score: private answer keys and install files (never commit)
+CRS_PRIVATE/
+CareerReadinessScore_BUNDLE.txt
+install-crs.cjs
+crs-backup/
