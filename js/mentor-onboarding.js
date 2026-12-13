@@ -24,7 +24,8 @@
     'iimonkataki@mycareercompany.com',
     'ibonkataki@mycareercompany.com',
     'anirbanroy@mycareercompany.com',
-    'anirbanroy@mycareercompanny.com'
+    'anirbanroy@mycareercompanny.com',
+    'support@mycareercompany.com'
   ];
 
   const SHEETJS_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
@@ -64,9 +65,45 @@
     }
   }
 
-  function isAllowedExportUser(user) {
+  function isAllowedUserAdminData(data) {
+    if (!data || typeof data !== 'object') return false;
+    const status = String(data.status != null ? data.status : 'active').trim().toLowerCase();
+    if (['revoked', 'pending', 'requested', 'disabled', 'inactive'].includes(status)) {
+      return false;
+    }
+    if (data.isAdmin === true || data.admin === true || data.mentorAdmin === true) {
+      return true;
+    }
+    const role = typeof data.role === 'string' ? data.role.trim().toLowerCase() : '';
+    return role.includes('admin') || ['co-founder', 'cofounder', 'founder'].includes(role);
+  }
+
+  async function checkAllowedExportUser(user) {
     if (!user || !user.email || !user.emailVerified) return false;
-    return ALLOWED_EXPORT_EMAILS.includes(user.email.trim().toLowerCase());
+    const rawEmail = user.email.trim();
+    const cleanEmail = rawEmail.toLowerCase();
+    if (ALLOWED_EXPORT_EMAILS.includes(cleanEmail)) return true;
+
+    if (!firestoreDb) return false;
+    try {
+      const col = firestoreDb.collection('allowed_users');
+      let snap = await col.doc(cleanEmail).get();
+      if ((!snap || !snap.exists) && rawEmail !== cleanEmail) {
+        snap = await col.doc(rawEmail).get();
+      }
+      if (snap && snap.exists && isAllowedUserAdminData(snap.data())) {
+        return true;
+      }
+      const querySnap = await col.where('email', '==', cleanEmail).limit(1).get();
+      if (querySnap && !querySnap.empty) {
+        for (const doc of querySnap.docs) {
+          if (isAllowedUserAdminData(doc.data())) return true;
+        }
+      }
+    } catch (err) {
+      console.warn('[MCC Mentor Onboarding] allowed_users check note:', err.message);
+    }
+    return false;
   }
 
   function loadSheetJs() {
@@ -279,6 +316,8 @@
     if (!firebaseAuth) return;
 
     let cachedRows = null;
+    let isCurrentUserAllowed = false;
+    let authCheckSeq = 0;
 
     const loadRowsForPanel = async () => {
       if (!downloadBtn) return;
@@ -317,8 +356,10 @@
       }
     };
 
-    firebaseAuth.onAuthStateChanged((user) => {
+    firebaseAuth.onAuthStateChanged(async (user) => {
+      const seq = ++authCheckSeq;
       cachedRows = null;
+      isCurrentUserAllowed = false;
       closeAuthMenu();
 
       if (!user) {
@@ -327,11 +368,15 @@
         return;
       }
 
-      const allowed = isAllowedExportUser(user);
+      setHeaderSignedInUi(user, false, headerSignInBtn, authMenuEmail, authMenuRole, drawerSignInBtn);
+      const allowed = await checkAllowedExportUser(user);
+      if (seq !== authCheckSeq) return;
+
+      isCurrentUserAllowed = allowed;
       setHeaderSignedInUi(user, allowed, headerSignInBtn, authMenuEmail, authMenuRole, drawerSignInBtn);
 
       if (allowed && gate) {
-        if (userEmailEl) userEmailEl.textContent = user.email;
+        if (userEmailEl) userEmailEl.textContent = user.email + ' · Toggle on to show Excel export';
         gate.hidden = false;
         gate.setAttribute('aria-hidden', 'false');
         if (toggleEl && toggleEl.checked && panelEl) {
@@ -394,8 +439,10 @@
     });
 
     if (toggleEl && panelEl) {
-      toggleEl.addEventListener('change', () => {
-        if (!isAllowedExportUser(firebaseAuth.currentUser)) {
+      toggleEl.addEventListener('change', async () => {
+        const allowed = isCurrentUserAllowed || (await checkAllowedExportUser(firebaseAuth.currentUser));
+        isCurrentUserAllowed = allowed;
+        if (!allowed) {
           hideExportGate();
           return;
         }
@@ -410,7 +457,9 @@
 
     if (downloadBtn) {
       downloadBtn.addEventListener('click', async () => {
-        if (!isAllowedExportUser(firebaseAuth.currentUser)) {
+        const allowed = isCurrentUserAllowed || (await checkAllowedExportUser(firebaseAuth.currentUser));
+        isCurrentUserAllowed = allowed;
+        if (!allowed) {
           hideExportGate();
           return;
         }

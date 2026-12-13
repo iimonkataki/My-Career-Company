@@ -81,7 +81,8 @@ service cloud.firestore {
     // Mentor onboarding submissions from '/mentoronboarding'
     match /mentor_applications/{applicationId} {
       allow create: if isValidMentorApplication(request.resource.data);
-      allow read, update, delete: if isCoFounder();
+      allow read: if isCoFounder() || isSupportAdmin() || isAllowedUsersAdmin();
+      allow update, delete: if isCoFounder();
     }
 
     // Strictly verify that the user is one of the 4 co-founders
@@ -94,6 +95,56 @@ service cloud.firestore {
           'anirbanroy@mycareercompany.com',
           'anirbanroy@mycareercompanny.com'
         ]
+      );
+    }
+
+    function hasVerifiedEmail() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string
+        && request.auth.token.email.size() > 0;
+    }
+
+    function isSupportAdmin() {
+      return hasVerifiedEmail()
+        && request.auth.token.email.lower() == 'support@mycareercompany.com';
+    }
+
+    function isAllowedUserAdminDoc(data) {
+      let status = data.get('status', 'active');
+      let role = data.get('role', '');
+      return status is string
+        && !(status.lower() in ['revoked', 'pending', 'requested', 'disabled', 'inactive'])
+        && (
+          data.get('isAdmin', false) == true
+          || data.get('admin', false) == true
+          || data.get('mentorAdmin', false) == true
+          || (
+            role is string
+            && (
+              role.lower().matches('.*admin.*')
+              || role.lower() in ['co-founder', 'cofounder', 'founder']
+            )
+          )
+        );
+    }
+
+    function isAllowedUsersAdmin() {
+      return hasVerifiedEmail() && (
+        (
+          exists(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower()))
+          && isAllowedUserAdminDoc(
+            get(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower())).data
+          )
+        )
+        || (
+          request.auth.token.email != request.auth.token.email.lower()
+          && exists(/databases/$(database)/documents/allowed_users/$(request.auth.token.email))
+          && isAllowedUserAdminDoc(
+            get(/databases/$(database)/documents/allowed_users/$(request.auth.token.email)).data
+          )
+        )
       );
     }
 
