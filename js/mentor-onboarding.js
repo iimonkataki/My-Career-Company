@@ -189,39 +189,99 @@
     XLSX.writeFile(workbook, 'mentor-applications-' + dateStamp + '.xlsx');
   }
 
-  function setupAdminExportControls() {
-    const signInBtn = document.getElementById('mentor-admin-signin-btn');
+  function setHeaderSignedOutUi(headerSignInBtn, authMenu, drawerSignInBtn) {
+    if (headerSignInBtn) {
+      headerSignInBtn.replaceChildren();
+      const label = document.createElement('span');
+      label.className = 'mcc-signin-label';
+      label.textContent = 'Sign in';
+      headerSignInBtn.appendChild(label);
+      headerSignInBtn.setAttribute('aria-label', 'Sign in with Google');
+      headerSignInBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (authMenu) authMenu.hidden = true;
+    if (drawerSignInBtn) {
+      drawerSignInBtn.replaceChildren(document.createTextNode('Sign in'));
+      const sub = document.createElement('small');
+      sub.textContent = 'Sign in with Google';
+      drawerSignInBtn.appendChild(sub);
+    }
+  }
+
+  function setHeaderSignedInUi(user, allowed, headerSignInBtn, authMenuEmail, authMenuRole, drawerSignInBtn) {
+    const rawName = (user.displayName || (user.email ? user.email.split('@')[0] : 'Account')).trim();
+    const parts = rawName.split(/\s+/).filter(Boolean);
+    const initials = (parts.map((w) => w[0]).join('').slice(0, 2) || 'U').toUpperCase();
+    const firstName = parts[0] || 'Account';
+
+    if (headerSignInBtn) {
+      headerSignInBtn.replaceChildren();
+      const avatar = document.createElement('span');
+      avatar.className = 'mcc-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = initials;
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = firstName;
+      headerSignInBtn.appendChild(avatar);
+      headerSignInBtn.appendChild(nameSpan);
+      headerSignInBtn.setAttribute('aria-label', 'Signed in as ' + (user.email || rawName));
+    }
+    if (authMenuEmail) authMenuEmail.textContent = user.email || rawName;
+    if (authMenuRole) authMenuRole.textContent = allowed ? 'Admin export enabled' : 'Signed in';
+    if (drawerSignInBtn) {
+      drawerSignInBtn.replaceChildren(document.createTextNode(rawName));
+      const sub = document.createElement('small');
+      sub.textContent = (user.email || 'Signed in') + ' · Tap to sign out';
+      drawerSignInBtn.appendChild(sub);
+    }
+  }
+
+  function setupHeaderAuthAndExport() {
+    const headerAuthWrap = document.getElementById('mcc-header-auth');
+    const headerSignInBtn = document.getElementById('mcc-header-signin-btn');
+    const authMenu = document.getElementById('mcc-auth-menu');
+    const authMenuEmail = document.getElementById('mcc-auth-menu-email');
+    const authMenuRole = document.getElementById('mcc-auth-menu-role');
+    const headerSignOutBtn = document.getElementById('mcc-header-signout-btn');
+    const drawerSignInBtn = document.getElementById('mcc-drawer-signin-btn');
+
     const gate = document.getElementById('mentor-export-gate');
     const userEmailEl = document.getElementById('mentor-export-user-email');
     const toggleEl = document.getElementById('mentor-export-toggle');
     const panelEl = document.getElementById('mentor-export-panel');
     const statusEl = document.getElementById('mentor-export-status');
     const downloadBtn = document.getElementById('mentor-download-xlsx-btn');
-    const signOutBtn = document.getElementById('mentor-admin-signout-btn');
-
-    if (!gate || !toggleEl || !panelEl || !statusEl || !downloadBtn) return;
 
     const setStatus = (msg, isError) => {
+      if (!statusEl) return;
       statusEl.textContent = msg;
       statusEl.classList.toggle('is-error', Boolean(isError));
     };
 
+    const closeAuthMenu = () => {
+      if (authMenu) authMenu.hidden = true;
+      if (headerSignInBtn) headerSignInBtn.setAttribute('aria-expanded', 'false');
+    };
+
     const hideExportGate = () => {
-      gate.hidden = true;
-      gate.setAttribute('aria-hidden', 'true');
-      toggleEl.checked = false;
-      panelEl.hidden = true;
-      downloadBtn.disabled = true;
+      if (gate) {
+        gate.hidden = true;
+        gate.setAttribute('aria-hidden', 'true');
+      }
+      if (toggleEl) toggleEl.checked = false;
+      if (panelEl) panelEl.hidden = true;
+      if (downloadBtn) downloadBtn.disabled = true;
       if (userEmailEl) userEmailEl.textContent = '';
-      if (signInBtn) signInBtn.hidden = !firebaseAuth;
     };
 
     hideExportGate();
+    setHeaderSignedOutUi(headerSignInBtn, authMenu, drawerSignInBtn);
     if (!firebaseAuth) return;
 
     let cachedRows = null;
 
     const loadRowsForPanel = async () => {
+      if (!downloadBtn) return;
       downloadBtn.disabled = true;
       setStatus('Loading mentor applications...', false);
       try {
@@ -241,14 +301,40 @@
       }
     };
 
+    const startGoogleSignIn = async (triggerBtn) => {
+      if (!firebaseAuth || typeof firebase.auth !== 'function') return;
+      if (triggerBtn) triggerBtn.disabled = true;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await firebaseAuth.signInWithPopup(provider);
+      } catch (err) {
+        if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          console.warn('[MCC Mentor Onboarding] Sign-in failed:', err.message);
+        }
+      } finally {
+        if (triggerBtn) triggerBtn.disabled = false;
+      }
+    };
+
     firebaseAuth.onAuthStateChanged((user) => {
       cachedRows = null;
-      if (isAllowedExportUser(user)) {
-        if (signInBtn) signInBtn.hidden = true;
+      closeAuthMenu();
+
+      if (!user) {
+        setHeaderSignedOutUi(headerSignInBtn, authMenu, drawerSignInBtn);
+        hideExportGate();
+        return;
+      }
+
+      const allowed = isAllowedExportUser(user);
+      setHeaderSignedInUi(user, allowed, headerSignInBtn, authMenuEmail, authMenuRole, drawerSignInBtn);
+
+      if (allowed && gate) {
         if (userEmailEl) userEmailEl.textContent = user.email;
         gate.hidden = false;
         gate.setAttribute('aria-hidden', 'false');
-        if (toggleEl.checked) {
+        if (toggleEl && toggleEl.checked && panelEl) {
           panelEl.hidden = false;
           loadRowsForPanel();
         }
@@ -257,80 +343,95 @@
       }
     });
 
-    if (signInBtn) {
-      signInBtn.addEventListener('click', async () => {
-        if (!firebaseAuth || typeof firebase.auth !== 'function') return;
-        const originalText = signInBtn.textContent;
-        signInBtn.disabled = true;
-        signInBtn.textContent = 'Signing in...';
-        try {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: 'select_account' });
-          const cred = await firebaseAuth.signInWithPopup(provider);
-          if (!isAllowedExportUser(cred.user)) {
-            signInBtn.textContent = 'Access restricted';
-            setTimeout(() => {
-              signInBtn.textContent = originalText;
-            }, 2500);
-          } else {
-            signInBtn.textContent = originalText;
-          }
-        } catch (err) {
-          if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-            console.warn('[MCC Mentor Onboarding] Admin sign-in failed:', err.message);
-          }
-          signInBtn.textContent = originalText;
-        } finally {
-          signInBtn.disabled = false;
+    if (headerSignInBtn) {
+      headerSignInBtn.addEventListener('click', () => {
+        if (!firebaseAuth.currentUser) {
+          startGoogleSignIn(headerSignInBtn);
+          return;
+        }
+        if (authMenu) {
+          const nextHidden = !authMenu.hidden;
+          authMenu.hidden = nextHidden;
+          headerSignInBtn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
         }
       });
     }
 
-    toggleEl.addEventListener('change', () => {
-      if (!isAllowedExportUser(firebaseAuth.currentUser)) {
-        hideExportGate();
-        return;
-      }
-      if (toggleEl.checked) {
-        panelEl.hidden = false;
-        loadRowsForPanel();
-      } else {
-        panelEl.hidden = true;
-      }
-    });
-
-    downloadBtn.addEventListener('click', async () => {
-      if (!isAllowedExportUser(firebaseAuth.currentUser)) {
-        hideExportGate();
-        return;
-      }
-      downloadBtn.disabled = true;
-      const originalLabel = downloadBtn.textContent;
-      downloadBtn.textContent = 'Preparing Excel...';
-      try {
-        const rows = cachedRows || (await fetchMentorApplications());
-        cachedRows = rows;
-        if (!rows.length) {
-          setStatus('No mentor applications to export.', false);
+    if (drawerSignInBtn) {
+      drawerSignInBtn.addEventListener('click', async () => {
+        if (!firebaseAuth.currentUser) {
+          startGoogleSignIn(drawerSignInBtn);
           return;
         }
-        await downloadMentorExcel(rows);
-        setStatus('Downloaded ' + rows.length + ' application' + (rows.length === 1 ? '' : 's') + ' (.xlsx).', false);
-      } catch (err) {
-        console.error('[MCC Mentor Onboarding] Excel export error:', err);
-        setStatus('Export failed: ' + (err.message || 'unknown error'), true);
-      } finally {
-        downloadBtn.textContent = originalLabel;
-        downloadBtn.disabled = !cachedRows || !cachedRows.length;
-      }
-    });
-
-    if (signOutBtn) {
-      signOutBtn.addEventListener('click', async () => {
         try {
           await firebaseAuth.signOut();
         } catch (err) {
           console.warn('[MCC Mentor Onboarding] Sign-out note:', err.message);
+        }
+      });
+    }
+
+    if (headerSignOutBtn) {
+      headerSignOutBtn.addEventListener('click', async () => {
+        closeAuthMenu();
+        try {
+          await firebaseAuth.signOut();
+        } catch (err) {
+          console.warn('[MCC Mentor Onboarding] Sign-out note:', err.message);
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!authMenu || authMenu.hidden) return;
+      if (headerAuthWrap && !headerAuthWrap.contains(e.target)) {
+        closeAuthMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAuthMenu();
+    });
+
+    if (toggleEl && panelEl) {
+      toggleEl.addEventListener('change', () => {
+        if (!isAllowedExportUser(firebaseAuth.currentUser)) {
+          hideExportGate();
+          return;
+        }
+        if (toggleEl.checked) {
+          panelEl.hidden = false;
+          loadRowsForPanel();
+        } else {
+          panelEl.hidden = true;
+        }
+      });
+    }
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', async () => {
+        if (!isAllowedExportUser(firebaseAuth.currentUser)) {
+          hideExportGate();
+          return;
+        }
+        downloadBtn.disabled = true;
+        const originalLabel = downloadBtn.textContent;
+        downloadBtn.textContent = 'Preparing Excel...';
+        try {
+          const rows = cachedRows || (await fetchMentorApplications());
+          cachedRows = rows;
+          if (!rows.length) {
+            setStatus('No mentor applications to export.', false);
+            return;
+          }
+          await downloadMentorExcel(rows);
+          setStatus('Downloaded ' + rows.length + ' application' + (rows.length === 1 ? '' : 's') + ' (.xlsx).', false);
+        } catch (err) {
+          console.error('[MCC Mentor Onboarding] Excel export error:', err);
+          setStatus('Export failed: ' + (err.message || 'unknown error'), true);
+        } finally {
+          downloadBtn.textContent = originalLabel;
+          downloadBtn.disabled = !cachedRows || !cachedRows.length;
         }
       });
     }
@@ -527,7 +628,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initFirebase();
-    setupAdminExportControls();
+    setupHeaderAuthAndExport();
 
     const form = document.getElementById('mentor-onboarding-form');
     const successState = document.getElementById('mentor-success-state');
