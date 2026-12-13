@@ -46,29 +46,50 @@
     }
   }
 
+  function generateDocId(len = 20) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let out = '';
+    for (let i = 0; i < len; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
   async function writeViaFirestoreRest(record) {
+    const docId = generateDocId(20);
+    const docName =
+      `projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/mentor_applications/${docId}`;
     const endpoint =
-      `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/mentor_applications?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
-    const nowIso = new Date().toISOString();
+      `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents:commit?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
     const body = {
-      fields: {
-        applicationId: { stringValue: record.applicationId },
-        leadType: { stringValue: record.leadType },
-        fullName: { stringValue: record.fullName },
-        email: { stringValue: record.email },
-        phone: { stringValue: record.phone },
-        designation: { stringValue: record.designation },
-        organization: { stringValue: record.organization },
-        college: { stringValue: record.college },
-        branch: { stringValue: record.branch },
-        collegeBranch: { stringValue: record.collegeBranch },
-        graduationYear: { integerValue: String(record.graduationYear) },
-        linkedinUrl: { stringValue: record.linkedinUrl },
-        sourcePage: { stringValue: record.sourcePage },
-        status: { stringValue: record.status },
-        submittedAt: { stringValue: record.submittedAt },
-        createdAt: { timestampValue: nowIso }
-      }
+      writes: [
+        {
+          update: {
+            name: docName,
+            fields: {
+              applicationId: { stringValue: record.applicationId },
+              leadType: { stringValue: record.leadType },
+              fullName: { stringValue: record.fullName },
+              email: { stringValue: record.email },
+              phone: { stringValue: record.phone },
+              designation: { stringValue: record.designation },
+              organization: { stringValue: record.organization },
+              college: { stringValue: record.college },
+              branch: { stringValue: record.branch },
+              collegeBranch: { stringValue: record.collegeBranch },
+              graduationYear: { integerValue: String(record.graduationYear) },
+              linkedinUrl: { stringValue: record.linkedinUrl },
+              sourcePage: { stringValue: record.sourcePage },
+              status: { stringValue: record.status },
+              submittedAt: { stringValue: record.submittedAt }
+            }
+          },
+          updateTransforms: [
+            { fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }
+          ],
+          currentDocument: { exists: false }
+        }
+      ]
     };
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -79,7 +100,8 @@
       const text = await res.text().catch(() => '');
       throw new Error(`Firestore REST write failed (${res.status}): ${text || res.statusText}`);
     }
-    return res.json();
+    const result = await res.json();
+    return { name: docName, result };
   }
 
   function normalizeLinkedInUrl(raw) {

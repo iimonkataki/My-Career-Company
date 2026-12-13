@@ -1,45 +1,86 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Assumed Data Model — institutional_leads/{leadId}
+    // Fields (all required on create, matching js/firebase-leads.js):
+    //   leadId, name, role, institution, email, phone, programme,
+    //   cohortSize, size, message, sourcePage, status ('new'), submittedAt, createdAt (request.time)
+    function isValidInstitutionalLead(d) {
+      return d.keys().hasAll([
+               'leadId', 'name', 'role', 'institution', 'email', 'phone',
+               'programme', 'cohortSize', 'size', 'message', 'sourcePage',
+               'status', 'submittedAt', 'createdAt'
+             ])
+          && d.keys().hasOnly([
+               'leadId', 'name', 'role', 'institution', 'email', 'phone',
+               'programme', 'cohortSize', 'size', 'message', 'sourcePage',
+               'status', 'submittedAt', 'createdAt'
+             ])
+          && d.leadId is string && d.leadId.size() >= 4 && d.leadId.size() <= 30
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 150
+          && d.role is string && d.role.size() <= 150
+          && d.institution is string && d.institution.size() >= 1 && d.institution.size() <= 200
+          && d.email is string && d.email.size() >= 5 && d.email.size() <= 254
+          && d.email.matches('[^@\\s]+@[^@\\s]+[.][^@\\s]{2,}')
+          && d.phone is string && d.phone.size() <= 30
+          && d.programme is string && d.programme.size() <= 150
+          && d.cohortSize is string && d.cohortSize.size() <= 100
+          && d.size is string && d.size.size() <= 100
+          && d.message is string && d.message.size() <= 5000
+          && d.sourcePage is string && d.sourcePage.size() >= 1 && d.sourcePage.size() <= 200
+          && d.status == 'new'
+          && d.submittedAt is string && d.submittedAt.size() >= 10 && d.submittedAt.size() <= 40
+          && d.createdAt == request.time;
+    }
+
     // Institutional lead submissions from 'Book an Institutional Pilot' form
     match /institutional_leads/{leadId} {
-      allow create: if request.resource.data.name is string
-                    && request.resource.data.email is string
-                    && request.resource.data.institution is string;
+      allow create: if isValidInstitutionalLead(request.resource.data);
       allow read: if true;
       allow update, delete: if false;
     }
 
+    // Assumed Data Model — mentor_applications/{applicationId}
+    // Fields (all required on create, matching js/mentor-onboarding.js):
+    //   applicationId, leadType ('mentor_onboarding'), fullName, email, phone,
+    //   designation, organization, college, branch, collegeBranch,
+    //   graduationYear (int 1970..2035), linkedinUrl, sourcePage,
+    //   status ('new'), submittedAt, createdAt (request.time)
+    function isValidMentorApplication(d) {
+      return d.keys().hasAll([
+               'applicationId', 'leadType', 'fullName', 'email', 'phone',
+               'designation', 'organization', 'college', 'branch', 'collegeBranch',
+               'graduationYear', 'linkedinUrl', 'sourcePage', 'status',
+               'submittedAt', 'createdAt'
+             ])
+          && d.keys().hasOnly([
+               'applicationId', 'leadType', 'fullName', 'email', 'phone',
+               'designation', 'organization', 'college', 'branch', 'collegeBranch',
+               'graduationYear', 'linkedinUrl', 'sourcePage', 'status',
+               'submittedAt', 'createdAt'
+             ])
+          && d.applicationId is string && d.applicationId.size() >= 6 && d.applicationId.size() <= 30
+          && d.leadType == 'mentor_onboarding'
+          && d.fullName is string && d.fullName.size() >= 2 && d.fullName.size() <= 120
+          && d.email is string && d.email.size() >= 5 && d.email.size() <= 254
+          && d.email.matches('[^@\\s]+@[^@\\s]+[.][^@\\s]{2,}')
+          && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 25
+          && d.designation is string && d.designation.size() >= 2 && d.designation.size() <= 150
+          && d.organization is string && d.organization.size() >= 2 && d.organization.size() <= 150
+          && d.college is string && d.college.size() >= 2 && d.college.size() <= 150
+          && d.branch is string && d.branch.size() >= 1 && d.branch.size() <= 150
+          && d.collegeBranch is string && d.collegeBranch.size() >= 3 && d.collegeBranch.size() <= 310
+          && d.graduationYear is int && d.graduationYear >= 1970 && d.graduationYear <= 2035
+          && d.linkedinUrl is string && d.linkedinUrl.size() >= 10 && d.linkedinUrl.size() <= 1000
+          && d.sourcePage is string && d.sourcePage.size() >= 1 && d.sourcePage.size() <= 200
+          && d.status == 'new'
+          && d.submittedAt is string && d.submittedAt.size() >= 10 && d.submittedAt.size() <= 40
+          && d.createdAt == request.time;
+    }
+
     // Mentor onboarding submissions from '/mentoronboarding'
     match /mentor_applications/{applicationId} {
-      allow create: if request.resource.data.fullName is string
-                    && request.resource.data.fullName.size() >= 2
-                    && request.resource.data.fullName.size() <= 120
-                    && request.resource.data.email is string
-                    && request.resource.data.email.size() >= 5
-                    && request.resource.data.email.size() <= 254
-                    && request.resource.data.email.matches('[^@\\s]+@[^@\\s]+[.][^@\\s]{2,}')
-                    && request.resource.data.phone is string
-                    && request.resource.data.phone.size() >= 8
-                    && request.resource.data.phone.size() <= 25
-                    && request.resource.data.designation is string
-                    && request.resource.data.designation.size() >= 2
-                    && request.resource.data.designation.size() <= 150
-                    && request.resource.data.organization is string
-                    && request.resource.data.organization.size() >= 2
-                    && request.resource.data.organization.size() <= 150
-                    && request.resource.data.college is string
-                    && request.resource.data.college.size() >= 2
-                    && request.resource.data.college.size() <= 150
-                    && request.resource.data.branch is string
-                    && request.resource.data.branch.size() >= 1
-                    && request.resource.data.branch.size() <= 150
-                    && request.resource.data.graduationYear is int
-                    && request.resource.data.graduationYear >= 1970
-                    && request.resource.data.graduationYear <= 2035
-                    && request.resource.data.linkedinUrl is string
-                    && request.resource.data.linkedinUrl.size() <= 1000
-                    && request.resource.data.status == 'new';
+      allow create: if isValidMentorApplication(request.resource.data);
       allow read, update, delete: if isCoFounder();
     }
 
