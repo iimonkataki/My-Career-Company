@@ -66,6 +66,156 @@
       color: var(--priority, #B4382F);
       font-weight: 600;
     }
+    .mentor-form-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mentor-admin-link {
+      background: transparent;
+      border: 1px solid var(--paper-line, #E6DFCE);
+      color: var(--ink-2, #495752);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .mentor-admin-link:hover {
+      border-color: var(--felt-mid, #073D32);
+      color: var(--felt-mid, #073D32);
+      background: var(--paper-2, #F8F6EF);
+    }
+    .mentor-export-gate {
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      background: var(--paper-2, #F8F6EF);
+      border: 1px solid var(--paper-line, #E6DFCE);
+      border-radius: 10px;
+    }
+    .mentor-export-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mentor-export-toggle-meta {
+      display: grid;
+      gap: 2px;
+    }
+    .mentor-export-toggle-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--felt-mid, #073D32);
+    }
+    .mentor-export-toggle-sub {
+      font-size: 0.74rem;
+      color: var(--ink-2, #495752);
+      word-break: break-word;
+    }
+    .mentor-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .mentor-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .mentor-switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #CFC7B4;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+    .mentor-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+    .mentor-switch input:checked + .mentor-switch-slider {
+      background: var(--felt-mid, #073D32);
+    }
+    .mentor-switch input:checked + .mentor-switch-slider::before {
+      transform: translateX(18px);
+    }
+    .mentor-switch input:focus-visible + .mentor-switch-slider {
+      outline: 2px solid var(--brass, #A68446);
+      outline-offset: 2px;
+    }
+    .mentor-export-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--paper-line, #E6DFCE);
+      display: grid;
+      gap: 10px;
+    }
+    .mentor-export-status {
+      font-size: 0.78rem;
+      color: var(--ink-2, #495752);
+      margin: 0;
+    }
+    .mentor-export-status.is-error {
+      color: var(--priority, #B4382F);
+      font-weight: 600;
+    }
+    .mentor-export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .mentor-export-btn {
+      background: var(--felt-mid, #073D32);
+      color: #FBF9F4;
+      border: 1px solid var(--felt-mid, #073D32);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .mentor-export-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+    .mentor-export-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .mentor-signout-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-2, #495752);
+      font-size: 0.76rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .mentor-admin-link[hidden],
+    .mentor-export-gate[hidden],
+    .mentor-export-panel[hidden] {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="route-leadership" data-route="/mentoronboarding">
@@ -132,11 +282,35 @@
 
         <!-- LEFT: MENTOR ONBOARDING FORM -->
         <div class="enquiry-form-card">
-          <div style="margin-bottom: 18px;">
-            <h2 style="font-size: 1.7rem; color: var(--color-forest); margin: 0;">Mentor Details</h2>
-            <p style="font-size: 0.88rem; color: var(--color-text-secondary); margin-top: 6px;">
-              Takes less than a minute.
-            </p>
+          <div class="mentor-form-header-row">
+            <div>
+              <h2 style="font-size: 1.7rem; color: var(--color-forest); margin: 0;">Mentor Details</h2>
+              <p style="font-size: 0.88rem; color: var(--color-text-secondary); margin-top: 6px; margin-bottom: 0;">
+                Takes less than a minute.
+              </p>
+            </div>
+            <button type="button" id="mentor-admin-signin-btn" class="mentor-admin-link">Admin</button>
+          </div>
+
+          <!-- Allowed-users only export toggle (hidden unless verified co-founder is signed in) -->
+          <div id="mentor-export-gate" class="mentor-export-gate" hidden aria-hidden="true">
+            <div class="mentor-export-toggle-row">
+              <div class="mentor-export-toggle-meta">
+                <span class="mentor-export-toggle-title">Mentor Applications Excel</span>
+                <span id="mentor-export-user-email" class="mentor-export-toggle-sub"></span>
+              </div>
+              <label class="mentor-switch" aria-label="Toggle mentor applications Excel download">
+                <input type="checkbox" id="mentor-export-toggle" aria-controls="mentor-export-panel">
+                <span class="mentor-switch-slider"></span>
+              </label>
+            </div>
+            <div id="mentor-export-panel" class="mentor-export-panel" hidden>
+              <p id="mentor-export-status" class="mentor-export-status">Toggle on to load and export applications.</p>
+              <div class="mentor-export-actions">
+                <button type="button" id="mentor-download-xlsx-btn" class="mentor-export-btn" disabled>Download Excel (.xlsx)</button>
+                <button type="button" id="mentor-admin-signout-btn" class="mentor-signout-btn">Sign out</button>
+              </div>
+            </div>
           </div>
 
           <form id="mentor-onboarding-form" novalidate>
@@ -359,10 +533,11 @@
   <script src="/js/engravings.js?v=20261108" defer></script>
   <script src="/js/table.js?v=20261108" defer></script>
 
-  <!-- Firebase App, Firestore & Analytics SDKs (v10 compat) -->
+  <!-- Firebase App, Auth, Firestore & Analytics SDKs (v10 compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-analytics-compat.js"></script>
-  <script src="/js/mentor-onboarding.js?v=4"></script>
+  <script src="/js/mentor-onboarding.js?v=5"></script>
 </body>
 </html>
