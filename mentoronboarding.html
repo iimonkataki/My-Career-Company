@@ -13,6 +13,21 @@
   <link rel="stylesheet" href="/css/style.css?v=20261108">
   <link rel="stylesheet" href="/css/table.css?v=20261205c">
   <style>
+    .mentor-onboard-hero {
+      padding-top: calc(var(--header-h, 72px) + 18px);
+      padding-bottom: 32px;
+    }
+    .mentor-onboard-hero .page-hero-title {
+      font-size: clamp(2rem, 4.2vw, 3.2rem);
+      margin-bottom: 10px;
+    }
+    .mentor-onboard-hero .hero-engraving {
+      width: clamp(160px, 20vw, 240px);
+    }
+    .mentor-onboard-section {
+      padding-top: 28px;
+      padding-bottom: 48px;
+    }
     .mentor-summary-list {
       margin: 18px auto 0;
       max-width: 460px;
@@ -89,7 +104,7 @@
 
 <main id="main">
   <!-- PAGE HERO -->
-  <section class="page-hero">
+  <section class="page-hero mentor-onboard-hero">
     <div class="page-hero-bg"></div>
     <div class="container">
       <div class="hero-engraving" data-engraving="knight" aria-hidden="true"></div>
@@ -111,8 +126,8 @@
   </section>
 
   <!-- MAIN ONBOARDING SECTION -->
-  <section class="home-section on-sheet" style="padding-top: 50px;">
-    <div class="container" data-reveal="sheet">
+  <section class="home-section on-sheet mentor-onboard-section">
+    <div class="container">
       <div class="contact-layout-grid">
 
         <!-- LEFT: MENTOR ONBOARDING FORM -->
