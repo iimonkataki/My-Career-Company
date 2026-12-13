@@ -131,7 +131,7 @@
     '/': 'Home', '/readiness-gap': 'The Readiness Gap', '/framework': 'The Framework', '/career-clinic': 'Career Clinic',
     '/career-clinic/readiness-score': 'Career Readiness Score™', '/career-clinic/placement-plan': 'Placement Plan™',
     '/readiness-score': 'Career Readiness Score™', '/placement-plan': 'Placement Plan™',
-    '/students': 'Students', '/institutions': 'Institutions', '/mentors': 'Mentors', '/mentors': 'Mentors', '/experience': 'Track Record',
+    '/students': 'Students', '/institutions': 'Institutions', '/mentors': 'Mentors', '/mentoronboarding': 'Join as a Mentor', '/experience': 'Track Record',
     '/contact': 'Book a Pilot', '/login': 'Sign in', '/ResumeFitScore': 'Resume Fit Score™', '/getreferred': 'Get Referred™'
   };
   const cleanPath = (p) => (p.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/');

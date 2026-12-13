@@ -108,6 +108,10 @@
         "destination": "/leadership.html"
       },
       {
+        "source": "/mentoronboarding",
+        "destination": "/mentoronboarding.html"
+      },
+      {
         "source": "/leadership",
         "destination": "/leadership.html"
       },
@@ -294,6 +298,11 @@
       {
         "source": "/mockpi",
         "destination": "/MockPI",
+        "type": 301
+      },
+      {
+        "source": "/mentoronborading",
+        "destination": "/mentoronboarding",
         "type": 301
       }
     ],

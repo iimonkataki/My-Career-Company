@@ -23,7 +23,8 @@ try {
         ".ico"  = "image/x-icon";
         ".woff2"= "font/woff2";
         ".woff" = "font/woff";
-        ".ttf"  = "font/ttf"
+        ".ttf"  = "font/ttf";
+        ".webp" = "image/webp"
     }
 
     # Route mappings for clean nested URLs
@@ -35,8 +36,14 @@ try {
         "/career-clinic"                 = "career-clinic.html";
         "/students"                      = "students.html";
         "/institutions"                  = "institutions.html";
+        "/mentors"                       = "leadership.html";
+        "/mentoronboarding"              = "mentoronboarding.html";
+        "/mentoronborading"              = "mentoronboarding.html";
         "/leadership"                    = "leadership.html";
         "/experience"                    = "experience.html";
+        "/login"                         = "login.html";
+        "/careerreadinessscore"          = "career-readiness-score/index.html";
+        "/mockpi"                        = "mock-pi-portal/index.html";
         "/contact"                       = "contact.html"
     }
 
