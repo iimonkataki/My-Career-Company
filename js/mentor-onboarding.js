@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const FIREBASE_CONFIG = Object.assign({
+  const FIREBASE_CONFIG = {
     apiKey: "AIzaSyC6DQ6wzXjRywCMhTBUXTiuIsRF-QWpLIg",
     authDomain: "my-career-company.firebaseapp.com",
     projectId: "my-career-company",
@@ -13,7 +13,7 @@
     messagingSenderId: "496139507516",
     appId: "1:496139507516:web:ca32dda9e9822c1c45f039",
     measurementId: "G-6GK1XN2NKZ"
-  }, readLocalFirebaseConfig());
+  };
 
   const GOOGLE_SHEETS_WEBHOOK_URL =
     window.GOOGLE_SHEETS_WEBHOOK_URL ||
@@ -22,24 +22,21 @@
   let firestoreDb = null;
   let isFirebaseInitialized = false;
 
-  function readLocalFirebaseConfig() {
-    try {
-      const saved = localStorage.getItem('mcc_firebase_config');
-      return saved ? JSON.parse(saved) : {};
-    } catch (e) {
-      return {};
-    }
-  }
-
   function initFirebase() {
     if (typeof firebase === 'undefined') return false;
     try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(FIREBASE_CONFIG);
+      let app = null;
+      const existing = firebase.apps.find((a) => a && a.options && a.options.projectId === FIREBASE_CONFIG.projectId);
+      if (existing) {
+        app = existing;
+      } else if (!firebase.apps.length) {
+        app = firebase.initializeApp(FIREBASE_CONFIG);
+      } else {
+        app = firebase.initializeApp(FIREBASE_CONFIG, 'mcc-mentor');
       }
-      firestoreDb = firebase.firestore();
+      firestoreDb = app.firestore();
       if (typeof firebase.analytics === 'function') {
-        try { firebase.analytics(); } catch (e) {}
+        try { firebase.analytics(app); } catch (e) {}
       }
       isFirebaseInitialized = true;
       return true;
@@ -47,6 +44,42 @@
       console.warn('[MCC Mentor Onboarding] Firebase init note:', err.message);
       return false;
     }
+  }
+
+  async function writeViaFirestoreRest(record) {
+    const endpoint =
+      `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/mentor_applications?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const nowIso = new Date().toISOString();
+    const body = {
+      fields: {
+        applicationId: { stringValue: record.applicationId },
+        leadType: { stringValue: record.leadType },
+        fullName: { stringValue: record.fullName },
+        email: { stringValue: record.email },
+        phone: { stringValue: record.phone },
+        designation: { stringValue: record.designation },
+        organization: { stringValue: record.organization },
+        college: { stringValue: record.college },
+        branch: { stringValue: record.branch },
+        collegeBranch: { stringValue: record.collegeBranch },
+        graduationYear: { integerValue: String(record.graduationYear) },
+        linkedinUrl: { stringValue: record.linkedinUrl },
+        sourcePage: { stringValue: record.sourcePage },
+        status: { stringValue: record.status },
+        submittedAt: { stringValue: record.submittedAt },
+        createdAt: { timestampValue: nowIso }
+      }
+    };
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      throw new Error(`Firestore REST write failed (${res.status}): ${text || res.statusText}`);
+    }
+    return res.json();
   }
 
   function normalizeLinkedInUrl(raw) {
@@ -116,16 +149,34 @@
       console.warn('[MCC Mentor Onboarding] Local storage backup note:', e);
     }
 
+    if (!isFirebaseInitialized) {
+      initFirebase();
+    }
+
     let firestoreSuccess = false;
+    let firestoreError = null;
     if (isFirebaseInitialized && firestoreDb) {
       try {
-        await firestoreDb.collection('mentor_applications').add({
+        const docRef = await firestoreDb.collection('mentor_applications').add({
           ...record,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         firestoreSuccess = true;
+        console.log('[MCC Mentor Onboarding] Saved to Firestore SDK:', docRef.id);
       } catch (dbErr) {
-        console.warn('[MCC Mentor Onboarding] Firestore write warning (saved locally):', dbErr.message);
+        firestoreError = dbErr;
+        console.warn('[MCC Mentor Onboarding] Firestore SDK write failed, trying REST fallback:', dbErr.message);
+      }
+    }
+
+    if (!firestoreSuccess) {
+      try {
+        const restDoc = await writeViaFirestoreRest(record);
+        firestoreSuccess = true;
+        console.log('[MCC Mentor Onboarding] Saved to Firestore REST:', restDoc && restDoc.name);
+      } catch (restErr) {
+        const msg = (restErr && restErr.message) || (firestoreError && firestoreError.message) || 'Could not reach database.';
+        throw new Error(msg);
       }
     }
 
@@ -280,6 +331,11 @@
         submitBtn.disabled = true;
         submitBtn.textContent = 'Submitting Mentor Profile...';
       }
+      const errorBanner = document.getElementById('mentor-form-error');
+      if (errorBanner) {
+        errorBanner.hidden = true;
+        errorBanner.textContent = '';
+      }
 
       const payload = {
         fullName: fields.name.value.trim(),
@@ -316,7 +372,10 @@
           submitBtn.disabled = false;
           submitBtn.textContent = originalBtnText;
         }
-        alert('There was a temporary issue submitting your profile. Please reach us at support@mycareercompany.com.');
+        if (errorBanner) {
+          errorBanner.textContent = 'Could not save your profile to the database. Please check your details and try again (' + (err.message || 'connection error') + ').';
+          errorBanner.hidden = false;
+        }
       }
     });
 

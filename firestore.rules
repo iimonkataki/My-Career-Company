@@ -32,13 +32,13 @@ service cloud.firestore {
                     && request.resource.data.college.size() >= 2
                     && request.resource.data.college.size() <= 150
                     && request.resource.data.branch is string
-                    && request.resource.data.branch.size() >= 2
+                    && request.resource.data.branch.size() >= 1
                     && request.resource.data.branch.size() <= 150
                     && request.resource.data.graduationYear is int
                     && request.resource.data.graduationYear >= 1970
                     && request.resource.data.graduationYear <= 2035
                     && request.resource.data.linkedinUrl is string
-                    && request.resource.data.linkedinUrl.size() <= 300
+                    && request.resource.data.linkedinUrl.size() <= 1000
                     && request.resource.data.status == 'new';
       allow read, update, delete: if isCoFounder();
     }
