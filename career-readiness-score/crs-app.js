@@ -58,7 +58,8 @@ function busy(btn, on, label) {
   if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.textContent = label || 'Please wait…'; }
   else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
 }
-const isAdmin = () => !!(S.who && S.who.isAdmin && S.user && ADMIN_EMAILS.includes(String(S.user.email || '').toLowerCase()));
+const isCoFounderEmail = () => !!(S.user && ADMIN_EMAILS.includes(String(S.user.email || '').toLowerCase()));
+const isAdmin = () => isCoFounderEmail() && (!S.who || S.who.isAdmin !== false);
 const bandChip = (band) => {
   const b = String(band || '').toUpperCase();
   const cls = b === 'PLACEMENT READY' || b === 'STRONG' ? 'chip-strong' : (b === 'MODERATE' ? 'chip-moderate' : 'chip-needs');
@@ -70,8 +71,20 @@ function renderHeaderUser() {
   const box = $('#headerUser'); box.innerHTML = '';
   if (!S.user) { box.append(h('button', { class: 'btn-secondary btn-sm', id: 'btnSignInTop', onclick: doSignIn }, 'Sign in')); return; }
   const email = S.user.email || '';
-  box.append(h('span', { class: 'user-chip', title: email }, h('span', { class: 'avatar', text: (S.user.displayName || email).charAt(0).toUpperCase() }), h('span', { class: 'email', text: email })),
-    h('button', { class: 'btn-link', onclick: async () => { await signOutUser(); toast('Signed out.'); } }, 'Sign out'));
+  const name = S.user.displayName || email.split('@')[0] || email;
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || email.charAt(0).toUpperCase();
+  const avatar = h('span', { class: 'auth-admin-avatar' },
+    S.user.photoURL
+      ? h('img', { class: 'auth-admin-avatar-img', src: S.user.photoURL, alt: '', referrerpolicy: 'no-referrer' })
+      : h('span', { class: 'auth-admin-avatar-initials', text: initials }));
+  const tagText = isCoFounderEmail() ? '👑 Co-Founder' : '👤 Verified User';
+  const pill = h('div', { class: 'auth-admin-pill', title: email },
+    avatar,
+    h('div', { class: 'auth-admin-info' },
+      h('span', { class: 'auth-admin-name', text: name }),
+      h('span', { class: 'auth-admin-tag' + (isCoFounderEmail() ? '' : ' is-user'), text: tagText })),
+    h('button', { class: 'btn-admin-signout', type: 'button', onclick: async () => { await signOutUser(); toast('Signed out.'); } }, 'Sign Out'));
+  box.append(pill);
 }
 function renderTabs() {
   $('#tab-repository').hidden = !isAdmin(); $('#tab-access').hidden = !isAdmin();
@@ -700,7 +713,7 @@ async function renderRepository(force) {
         h('td', { text: (r.hasPdf ? 'PDF ✓' : 'PDF –') + ' · ' + r.emailStatus }),
         h('td', {}, h('div', { class: 'acts' }, h('button', { class: 'btn-secondary btn-sm', onclick: (e) => viewStored(r.reportId, e.target) }, 'View'), h('button', { class: 'btn-secondary btn-sm', onclick: (e) => downloadStored(r.reportId, e.target) }, 'PDF'),
           h('button', { class: 'btn-ghost btn-sm', onclick: (e) => resend(r.reportId, e.target) }, 'Email'), h('button', { class: 'btn-danger btn-sm', onclick: () => confirmDelete(r) }, 'Delete'))))));
-      tableBox.append(h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, headBox), ['Date (IST)', 'Student', 'College', 'Primary', 'CRS', 'Band', 'PI', 'RR', 'Reliability', 'PDF · email', 'Actions'].map((x) => h('th', { text: x })))), tb)));
+      tableBox.append(h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, headBox), ['Date (IST)', 'Student', 'College', 'Primary', 'CRS', 'Band', 'PI', 'RR', 'Reliability', 'PDF · email', 'Actions'].map((x) => h('th', { class: ['CRS', 'PI', 'RR'].includes(x) ? 'num' : null, text: x })))), tb)));
     }
     drawSel();
     cohortBox.innerHTML = '';
@@ -713,7 +726,7 @@ async function renderRepository(force) {
         h('td', { class: 'num', text: Math.round(g.filter((r) => Number(r.crs) >= 75).length / g.length * 100) + '%' }),
         h('td', {}, h('div', { class: 'cohort-bars' }, DIMS.map((d2) => { const val = avgOf(g, (r) => r.dims[d2]); return h('span', { title: DIM_SHORT[d2] + ' ' + val.toFixed(1), style: 'background:' + cellColor(val), text: Math.round(val) }); }))))); });
     cohortBox.append(h('div', { class: 'section-head' }, h('div', { class: 'section-eyebrow', text: 'Cohort intelligence' }), h('h2', { style: 'font-size:20px', text: '🎓 Institute analytics' }), h('p', { text: 'College averages for the reports shown above. 🏛️ rows use the college name you assigned; other rows still use what students typed, so assign them to merge spellings. Dimension order: ' + DIMS.map((d2) => DIM_SHORT[d2]).join(' · ') + '.' })),
-      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl', id: 'cohortTable' }, h('thead', {}, h('tr', {}, ['College', 'Reports', 'Avg CRS', 'Strong+ share', 'Average by dimension'].map((x) => h('th', { text: x })))), tb2)));
+      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl', id: 'cohortTable' }, h('thead', {}, h('tr', {}, ['College', 'Reports', 'Avg CRS', 'Strong+ share', 'Average by dimension'].map((x) => h('th', { class: ['Reports', 'Avg CRS', 'Strong+ share'].includes(x) ? 'num' : null, text: x })))), tb2)));
   }
   draw();
 }
@@ -748,11 +761,27 @@ function openInstitutionModal(rows) {
     busy(go, true, 'Generating…');
     try {
       const ids = use.map((r) => r.reportId), items = [], missing = [];
-      for (let i = 0; i < ids.length; i += 25) {
-        setSt('', 'Loading reports ' + Math.min(i + 25, ids.length) + ' of ' + ids.length + '…');
-        const got = await call('adminGetReports', { reportIds: ids.slice(i, i + 25) }, { timeout: 120000 });
-        got.reports.forEach((x) => items.push({ report: x.report, share: x.share }));
-        missing.push(...got.missing);
+      for (let i = 0; i < ids.length; i += 15) {
+        const chunk = ids.slice(i, i + 15);
+        setSt('', 'Loading reports ' + Math.min(i + 15, ids.length) + ' of ' + ids.length + '…');
+        try {
+          const got = await call('adminGetReports', { reportIds: chunk }, { timeout: 120000 });
+          got.reports.forEach((x) => items.push({ report: x.report, share: x.share }));
+          missing.push(...got.missing);
+        } catch (chunkErr) {
+          // If one report in the batch has a corrupt/empty Drive JSON file, fall back per-report so valid reports still build
+          for (let j = 0; j < chunk.length; j++) {
+            setSt('', 'Checking report ' + (i + j + 1) + ' of ' + ids.length + '…');
+            try {
+              const one = await call('adminGetReports', { reportIds: [chunk[j]] }, { timeout: 60000 });
+              one.reports.forEach((x) => items.push({ report: x.report, share: x.share }));
+              missing.push(...one.missing);
+            } catch (singleErr) {
+              console.warn('[CRS] skipping unreadable report', chunk[j], singleErr && singleErr.message);
+              missing.push(chunk[j]);
+            }
+          }
+        }
       }
       if (!items.length) throw new Error('None of the selected reports could be loaded.');
       setSt('', 'Building the institutional report…');
