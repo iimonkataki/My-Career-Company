@@ -95,7 +95,7 @@ Object.keys(LAYOUTS).forEach(k => {
     ok(/^Surveyed 120 retailers/.test(n.walkthrough[1].worked) && ['Strong', 'Good'].indexOf(n.walkthrough[1].label) >= 0, 'detailed: praised internship topic is subjectless and labelled well', n.walkthrough[1]);
     ok(/^Research(ing)? the company/i.test(n.walkthrough[2].next) && n.walkthrough[2].label === 'Work on', 'detailed: panel advice becomes the "next time" line', n.walkthrough[2]);
     ok(n.session_feedback_themes.indexOf('company_research') >= 0 && n.session_feedback_themes.indexOf('career_goals') >= 0, 'detailed: session feedback themes detected', n.session_feedback_themes);
-    ok(w.profile.pronoun === 'she', 'detailed: pronoun from the notes');
+    ok(w.profile.pronoun === 'they' && !Core.GENDERED.test(JSON.stringify(n)), 'detailed: no he/she/his/her anywhere (notes say "she"/"her")');
   }
   if (k === 'quick') {
     ok(w.assumptions.some(a => /System Infotech Services Private Limited.*Dixit Infotech Services Private Limited/.test(a)), 'quick: "System Infotech Services Private Limited" read as Dixit (same legal-name pattern) and listed', w.assumptions);
@@ -116,9 +116,10 @@ Object.keys(LAYOUTS).forEach(k => {
 const e2 = ev('Harsh Patil', R1, { strengths: [], improve: ['Domain fundamentals'] }), f2 = Core.computeFacts(e2, {});
 const w2 = W.write({ e: e2, facts: f2, resumeText: 'ARSH VIJAY PATIL\nMBA (Finance)\nEDUCATION\nB.Com | Pune University | 2024 | 72%', transcriptText: 'Summary\n1. Introduction\nHarsh described his B.Com and his interest in credit.', panelist: 'Ravi Menon', knownCompanies: known });
 ok(w2.profile.display_name === 'Harsh Vijay Patil' && w2.assumptions.some(a => /ARSH VIJAY PATIL/.test(a)), 'misspelt resume header corrected from the form name and listed', [w2.profile.display_name, w2.assumptions]);
-ok(w2.profile.pronoun === 'he' && w2.assumptions.some(a => /Pronoun "he"/.test(a)) && w2.profile.programme === 'MBA (Finance), Year 2' && w2.profile.background === 'B.Com, Pune University (72%)', 'pronoun, MBA programme and background', w2.profile);
+ok(w2.profile.pronoun === 'they' && !w2.assumptions.some(a => /Pronoun/.test(a)) && w2.profile.programme === 'MBA (Finance), Year 2' && w2.profile.background === 'B.Com, Pune University (72%)', 'neutral pronoun (no guess needed), MBA programme and background', w2.profile);
 ok(Core.validateNarrative(w2.narrative, f2).ok, 'very short notes still give a valid report');
-ok(W.imperative('framing it as growth') === 'Frame it as growth' && W.imperative('that she should practise daily') === 'Practise daily', 'advice is turned into an instruction');
+ok(Core.neutral('She said she wouldn\'t repeat her mistake; Ibon advised her to research. He studies daily and tries hard.') === 'They said they wouldn\'t repeat their mistake; Ibon advised them to research. They study daily and try hard.', 'gendered sentences become they/their with matching verbs');
+ok(W.imperative('framing it as growing') === 'Frame it as growing' && W.imperative('that she should practise daily') === 'Practise daily', 'advice is turned into an instruction');
 ok(W.jaroWinkler('Digshit', 'Dixit') > 0.72 && W.jaroWinkler('System', 'Pioneer') < 0.72, 'name similarity measure');
 console.log('\n' + pass + ' / ' + (pass + fail) + ' writer checks passed');
 process.exitCode = fail ? 1 : 0;

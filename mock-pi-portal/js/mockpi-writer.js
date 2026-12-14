@@ -122,12 +122,11 @@
   function isAdvice(s, people) { return ADVICE.test(s) || /^You (advised|suggested|told|said|recommended)/.test(s); }
   function isPanelAction(s, people) { return people.panelRe.test(s) || /^(When |After )?(?:[A-Z][a-z]+ ){0,2}(asked|challenged|greeted|guided|added|explained|outlined|walked|tasked)\b/.test(s) && !people.studentStart.test(s); }
   function depersonalise(t, people) {
-    var her = people.pron === 'she' ? 'her' : 'his', obj = people.pron === 'she' ? 'her' : 'him', sub = people.pron === 'she' ? 'she' : 'he', self = people.pron === 'she' ? 'herself' : 'himself';
+    var her = 'their', obj = 'them', sub = 'they', self = 'themselves';                         // every candidate is "they" (MCC rule)
     t = String(t).replace(/\b(advised|told|asked|urged|encouraged|reminded|helped|guided|tasked|challenged|coached|praised)\s+(?:the candidate|they|them)\b/g, '$1 ' + obj);
     t = t.replace(people.studentObjRe, function (m, v) { return v + ' ' + obj; });
     t = t.replace(people.studentPossRe, her).replace(people.studentReG, sub);
     t = t.replace(/\btheir\b/g, her).replace(/\bthemselves\b/g, self).replace(/\bthey\b/g, sub).replace(/\bThey\b/g, cap(sub));
-    t = t.replace(/\b(she|he) (were|have|do|are)\b/g, function (m, a, b) { return a + ' ' + ({ were: 'was', have: 'has', do: 'does', are: 'is' })[b]; });
     t = t.replace(people.panelReG, 'the panelist');
     return t;
   }
@@ -379,7 +378,7 @@
     var stuRe = nameAlt.length ? new RegExp('^(?:' + nameAlt.join('|') + '|' + (first ? first.slice(0, 4).replace(/^./, function (c) { return c.toUpperCase(); }) + '\\w*' : 'XXX') + ')(?:\\s+(?:' + nameAlt.join('|') + '))*(?:\'s)?\\s+') : /^$/;
     var parsedEarly = parseNotes(transcript, { studentStart: /^$/, panelRe: /^$/, titleNameRe: /^$/ });
     var notesOnly = parsedEarly.topics.map(function (t) { return t.title + ' ' + t.lines.join(' '); }).join(' ') + ' ' + parsedEarly.actions.map(function (a) { return a.text; }).join(' ');
-    var pron = pronounFor(notesOnly, first, notes, input.pronoun);
+    var pron = 'they';
     var people = {
       studentStart: stuRe, pron: pron,
       studentReG: nameAlt.length ? new RegExp('\\b(?:' + nameAlt.join('|') + ')(?:\\s+(?:' + nameAlt.join('|') + '))*\\b', 'g') : /^$/g,
@@ -390,7 +389,7 @@
       panelReG: panelTok.length ? new RegExp('\\b(?:' + panelTok.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }).join('|') + ')(?:\\s+(?:' + panelTok.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }).join('|') + '))*\\b', 'g') : /^$/g,
       titleNameRe: new RegExp('\\s*(?:\\b(?:with|for|and)\\s+)?\\b(?:' + nameAlt.concat(panelTok.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })).concat(first ? [first.charAt(0).toUpperCase() + first.slice(1, 4) + '\\w*'] : []).join('|') + ')(?:\\s+(?:' + nameAlt.join('|') + '))*(?:[’\']s)?\\b', 'g')
     };
-    var her = pron === 'she' ? 'her' : 'his', Her = pron === 'she' ? 'Her' : 'His', panelist = input.twoPanelists ? 'the panel' : 'the panelist', Panelist = input.twoPanelists ? 'The panel' : 'The panelist';
+    var her = 'their', Her = 'Their', panelist = input.twoPanelists ? 'the panel' : 'the panelist', Panelist = input.twoPanelists ? 'The panel' : 'The panelist';
 
     // ---------- profile
     var displayName = findDisplayName(r, e.sheetName, notes);
@@ -468,7 +467,7 @@
     var praise = fb.filter(function (s) { return PRAISE.test(s); }), rest = fb.filter(function (s) { return !PRAISE.test(s); });
     var panelFeedback = clip((praise.slice(0, 1).concat(rest)).join(' '), 860);
     panelFeedback = panelFeedback.replace(/([^.!?] )The panelist\b/g, '$1the panelist');
-    if (!panelFeedback) panelFeedback = Panelist + ' asked ' + (pron === 'she' ? 'her' : 'him') + ' to work first on ' + joinAnd(f.flagged.map(function (p) { return lc(SHORTP[p]); })) + '.';
+    if (!panelFeedback) panelFeedback = Panelist + ' asked them to work first on ' + joinAnd(f.flagged.map(function (p) { return lc(SHORTP[p]); })) + '.';
 
     // ---------- evidence (rating-based MCC lines, with facts where the notes give them)
     var evidence = {};
@@ -529,9 +528,8 @@
     });
     if (!advText) sft = [];
 
-    if (!pron) pron = 'she';
-    return {
-      profile: { display_name: displayName, pronoun: pron, programme: programme, spec: spec, background: clip(background, 110), role_discussed: clip(roleDiscussed, 80) },
+    var result = {
+      profile: { display_name: displayName, pronoun: 'they', programme: programme, spec: spec, background: clip(background, 110), role_discussed: clip(roleDiscussed, 80) },
       narrative: {
         summary: summary, build_on_text: buildOn, fix_first_text: fixFirst, verdict_text: clip(verdictText, 145), stage_callout_bold: clip(bold, 95), stage_callout: clip(callout, 195),
         weak_intro: clip(weakIntro, 125), weak_notes: weak, evidence: evidence, walkthrough: walkthrough, panel_feedback: panelFeedback,
@@ -540,6 +538,8 @@
       },
       assumptions: notes, writer: 'built-in'
     };
+    result.profile = Core.neutralDeep(result.profile); result.narrative = Core.neutralDeep(result.narrative);   // safety net: no he/she/his/her
+    return result;
   }
 
   function pronounFor(t, first, notes, given) {

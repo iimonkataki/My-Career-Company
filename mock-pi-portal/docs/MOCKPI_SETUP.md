@@ -1,6 +1,6 @@
 # MockPI portal (www.mycareercompany.com/MockPI): setup steps
 
-**Version:** v1.2 · 11 December 2026 (same look as the Resume Fit Score portal; v1.1 added the built-in report writer)
+**Version:** v1.3 · 14 December 2026 (every report uses they/their for the candidate; v1.2 matched the Resume Fit Score look; v1.1 added the built-in report writer)
 **What it is:** a private portal for the co-founders and invited people, with the same look as the Resume Fit Score portal (header, tabs, user pill with the 👑 Co-Founder / 👤 Verified User badge, Sign Out, sign-in card, buttons, Montserrat font, forest green and gold). It has three tabs:
 1. **Diagnostic Engine:** upload a resume, a transcript and the mentor evaluation Excel to get a student report. **Bulk upload** does many candidates at once.
 2. **PI Report Repository:** all reports, filtered by college. Tick reports to build an **institutional report**.
@@ -14,13 +14,13 @@ You will do 4 parts. Each one is short.
 
 ## Part 1 · Install the code with Antigravity (10 minutes)
 
-1. Save `MockPI_v1_2_BUNDLE.txt` in **C:\AntiGravity\** (your project folder). Move it as an email attachment or a Drive download. **Do not copy-paste its contents.**
+1. Save `MockPI_v1_3_BUNDLE.txt` in **C:\AntiGravity\** (your project folder). Move it as an email attachment or a Drive download. **Do not copy-paste its contents.**
 2. Open Antigravity on that folder.
 3. Paste the prompt from `MockPI_Antigravity_Prompt.txt` and press Enter.
 4. Wait until the agent says it has stopped. It should report:
    - "all checksums OK";
-   - `63 / 63 core checks passed`;
-   - `63 / 63 writer checks passed`;
+   - `65 / 65 core checks passed`;
+   - `64 / 64 writer checks passed`;
    - `62 / 62 backend checks passed`;
    - the Firebase settings it copied;
    - screenshots of MockPI and Resume Fit Score side by side (same header, tabs, user pill and sign-in card).
@@ -98,6 +98,15 @@ Do this signed in to Google as **support@mycareercompany.com** only. This makes 
   3. Click **Write the text (AI)**, or **Use standard text** if you don't want to use AI.
   4. Click **Save**.
 
+## Updating to 1.3 (from 1.1 or 1.2)
+
+1. **Antigravity:** save `MockPI_v1_3_BUNDLE.txt` in `C:\AntiGravity\` and paste `MockPI_Antigravity_Prompt.txt`. Your backend URL, Firebase settings and the Resume Fit Score header/sign-in markup are kept.
+2. **Backend (as support@):** open the **MockPI Backend** Apps Script project and replace the contents of **Prompts.gs** and **SeedData.gs** with the new files from `C:\AntiGravity\mock-pi-portal\server\appscript\`. MockPI.gs is unchanged.
+3. Run **MOCKPI_importSeed** once. This updates the 13 BVIMSR reports in Drive to the they/their wording; it does not create duplicates.
+4. Go to **Deploy**, **Manage deployments**, **Edit (pencil)**, choose **Version: New version** and click **Deploy**. The URL stays the same.
+5. Approve the code in Antigravity (*"Approved. Commit, merge mockpi-v1-3 into main, push, then run firebase deploy --only hosting."*), purge Cloudflare and press Ctrl+F5.
+6. Check: open any report in the Repository. It should say "they/their" throughout. Opening a report also refreshes its HTML copy in Drive.
+
 ## Updating the backend later
 
 Paste the new `.gs` files, then go to **Deploy**, **Manage deployments**, **Edit (pencil)**, choose **Version: New version** and click **Deploy**. The URL stays the same.
@@ -143,7 +152,11 @@ Either way, the review screen lists every guess before saving.
    - Anything else is **kept as written** and flagged for you to check. Nothing is guessed silently.
    - Add other recruiters to `KNOWN_COMPANIES` in `mockpi-config.js`.
 4. **Dates:** if the form date looks like a day/month swap (for example 12 June instead of 6 December), the portal uses the form's timestamp date and says so.
-5. **Names, pronoun, programme, background:** taken from the resume. If the resume header is misspelt (for example "Arsha"), the form spelling is used. The pronoun comes from the notes, or else the name. Every one of these appears in the "Please check" box.
+5. **Names, programme, background:** taken from the resume. If the resume header is misspelt (for example "Arsha"), the form spelling is used. Each of these appears in the "Please check" box.
+6. **Gender-neutral wording:** every report refers to the candidate as **they / them / their** (never he, she, his, her or him), with matching verbs ("they were", "they have").
+   - The built-in writer always writes this way, and the AI is told to.
+   - As a safety net, the portal converts any he/she/his/her/him that slips through, both when a report is created and every time one is shown or downloaded. This covers older reports too.
+   - A gendered word left in the "Edit all report text" box is shown as an error before saving.
 
 ## The privacy check, explained
 

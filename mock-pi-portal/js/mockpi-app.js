@@ -217,11 +217,11 @@
       return api('aiStudent', { facts: facts, resumeText: texts.resume, transcriptText: texts.transcript })
         .catch(function (er) { progress('AI unavailable: using the built-in writer'); return builtin('The AI could not write this report (' + er.message + '); the built-in writer was used.'); });
     }).then(function (ai) {
-      var n = ai.narrative, prof = ['display_name', 'pronoun', 'programme', 'spec', 'background', 'role_discussed'], narrative = {};
+      var n = Core.neutralDeep(ai.narrative), prof = ['display_name', 'pronoun', 'programme', 'spec', 'background', 'role_discussed'], narrative = {};      // they / their for everyone
       Object.keys(n).forEach(function (k) { if (prof.indexOf(k) < 0) narrative[k] = n[k]; });
       var rec = {
         version: 'mockpi-1', status: 'final', source: 'portal', model: ai.model, writer: ai.model === 'built-in writer' ? 'built-in' : 'ai',
-        student: { sheetName: e.sheetName, displayName: n.display_name || e.sheetName, pronoun: n.pronoun || '', programme: n.programme || '', institute: e.college,
+        student: { sheetName: e.sheetName, displayName: n.display_name || e.sheetName, pronoun: 'they', programme: n.programme || '', institute: e.college,
                    background: n.background || '', roleDiscussed: n.role_discussed || '', spec: n.spec || e.domain },
         eval: { timestamp: e.timestamp ? e.timestamp.toISOString() : '', email: e.email, college: e.college, domain: e.domain, panelistSheet: e.panelistSheet,
                 dateSheet: Core.ymd(e.dateSheet), ratings: e.ratings, oiText: e.oiText, strengths: e.strengths, improve: e.improve, rec: e.rec },
@@ -378,6 +378,7 @@
   }
   function openReview(rec, isNew) {
     REV = { rec: JSON.parse(JSON.stringify(rec)), isNew: isNew };
+    REV.rec.narrative = Core.neutralDeep(REV.rec.narrative); REV.rec.student.pronoun = 'they';
     var r = REV.rec, f = Core.computeFacts(Core.evalFromRecord(r), {});
     $('revTitle').textContent = (isNew ? 'Review new report · ' : 'Edit report · ') + r.student.displayName;
     var val = rec._validation || Core.validateNarrative(r.narrative, Core.studentView(r).facts);
@@ -385,7 +386,7 @@
       (r.assumptions && r.assumptions.length ? '<div class="mp-alert mp-warn"><b>Please check</b><ul>' + r.assumptions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>' : '<div class="mp-alert mp-ok">No assumptions were needed.</div>') +
       '<div id="revVal">' + valHtml(val) + '</div>' +
       field('Student name (as on the report)', 's.displayName', r.student.displayName) +
-      '<div class="mp-two">' + field('Pronoun', 's.pronoun', { opts: ['she', 'he'], v: r.student.pronoun }, 'select') + field('College code', 's.institute', r.student.institute) + '</div>' +
+      field('College code', 's.institute', r.student.institute) +
       '<div class="mp-two">' + field('Programme', 's.programme', r.student.programme) + field('Specialisation', 's.spec', r.student.spec) + '</div>' +
       field('Background', 's.background', r.student.background) + field('Role discussed', 's.roleDiscussed', r.student.roleDiscussed) +
       '<p class="mp-small mp-muted">Panelist (from the evaluation form): <b>' + esc(r.overrides.panelist) + '</b>' + (r.overrides.twoPanelists ? ' · two panelists' : '') +
@@ -417,7 +418,8 @@
       var k = el.dataset.k, v = el.type === 'checkbox' ? el.checked : el.value.trim();
       if (k.indexOf('s.') === 0) r.student[k.slice(2)] = v; else if (k.indexOf('o.') === 0) r.overrides[k.slice(2)] = v; else r[k] = v;
     });
-    try { r.narrative = JSON.parse($('revJson').value); } catch (e) { toast('The report text (advanced) is not valid JSON: ' + e.message, true); return false; }
+    try { r.narrative = Core.neutralDeep(JSON.parse($('revJson').value)); } catch (e) { toast('The report text (advanced) is not valid JSON: ' + e.message, true); return false; }
+    r.student.pronoun = 'they';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(r.overrides.date)) { toast('Interview date must look like 2026-12-06.', true); return false; }
     r.overrides.verdict = Core.computeFacts(Core.evalFromRecord(r), {}).band;
     var val = Core.validateNarrative(r.narrative, Core.studentView(r).facts);
@@ -472,7 +474,7 @@
       var rec = g.record;
       if (act === 'edit') { openReview(rec, false); return; }
       return studentHtml(rec).then(function (o) {
-        if (!g.htmlFileId) api('saveReportHtml', { reportId: id, html: o.html }).catch(function () {});
+        api('saveReportHtml', { reportId: id, html: o.html }).catch(function () {});
         if (act === 'view') { $('viewTitle').textContent = rec.student.displayName; $('viewFrame').srcdoc = o.html; show('viewer', true); $('viewPdf').onclick = function () { printHtml(o.html, pdfName(rec)); }; }
         if (act === 'pdf' && win) { win.document.open(); win.document.write(o.html); win.document.close(); win.document.title = pdfName(rec); (win.document.fonts ? win.document.fonts.ready : Promise.resolve()).then(function () { setTimeout(function () { win.focus(); win.print(); }, 400); }); }
       });

@@ -312,6 +312,7 @@
     [].concat((n.walkthrough || []).map(function (w) { return w.topic + ' ' + w.worked + ' ' + w.next; }), n.resume_working || [], n.resume_fix || [], (n.plan || []).map(function (x) { return x.title + ' ' + x.text; }),
       Object.keys(n.evidence || {}).map(function (k) { return n.evidence[k]; }), Object.keys(n.weak_notes || {}).map(function (k) { return n.weak_notes[k]; }))
       .forEach(function (t) { if (SRC.test(t)) errors.push('Text mentions the source (transcript/recording): "' + String(t).slice(0, 60) + '…"'); });
+    if (GENDERED.test(JSON.stringify(n))) errors.push('The text uses he/she/his/her: every candidate must be "they / their".');
     var wt = n.walkthrough || [];
     if (wt.length < 3 || wt.length > 12) errors.push('Walkthrough must have 3–12 topics (has ' + wt.length + ').');
     wt.forEach(function (w, i) {
@@ -411,6 +412,57 @@
   }
 
 
+
+  // ---------------------------------------------------------------- gender-neutral wording (MCC rule, Dec 2026: every candidate is "they / them / their")
+  var GENDERED = /\b(she|he|her|hers|his|him|herself|himself)\b/i;
+  var OBJ_AFTER = '(?:to|about|for|and|or|if|that|the|a|an|how|what|why|where|whether|which|who|on|in|into|with|through|from|by|as|at|before|after|again|first|later|up|out|back|off|down|over|so|but|because|when|while|during|since|until|directly|clearly|politely|honestly|well|properly|more|less|too)';
+  var V3 = { is: 'are', was: 'were', has: 'have', does: 'do', "isn't": "aren't", "wasn't": "weren't", "hasn't": "haven't", "doesn't": "don't", goes: 'go' };
+  var VERBS = ['want', 'see', 'know', 'need', 'tr', 'plan', 'say', 'think', 'feel', 'work', 'like', 'get', 'make', 'take', 'try', 'stud', 'explain', 'describe', 'understand', 'believe', 'prefer', 'aim', 'hope',
+    'use', 'show', 'seem', 'appear', 'lack', 'struggle', 'speak', 'answer', 'sound', 'look', 'come', 'give', 'keep', 'find', 'hold', 'bring', 'write', 'read', 'lead', 'manage', 'handle', 'sell',
+    'focus', 'miss', 'rel', 'appl', 'carr', 'adapt', 'learn', 'enjoy', 'intend', 'wish', 'expect', 'remain', 'tend', 'love', 'own', 'run', 'serve', 'cover', 'mention', 'admit', 'agree', 'hesitate',
+    'add', 'ask', 'build', 'consider', 'continue', 'deliver', 'enter', 'follow', 'join', 'mean', 'pitch', 'present', 'put', 'reach', 'see', 'start', 'stay', 'target', 'view', 'mix', 'fit', 'bring',
+    'communicate', 'connect', 'link', 'prepare', 'practise', 'practice', 'research', 'check', 'identif', 'propose', 'offer', 'claim', 'list', 'name', 'cite', 'choose', 'pick', 'avoid', 'refer', 'deserve'];
+  function v3fix(w) {
+    var lw = w.toLowerCase();
+    if (V3[lw]) return V3[lw];
+    var base = null;
+    if (/ies$/.test(lw) && VERBS.indexOf(lw.slice(0, -3)) >= 0) base = lw.slice(0, -3) + 'y';
+    else if (/es$/.test(lw) && VERBS.indexOf(lw.slice(0, -2)) >= 0) base = lw.slice(0, -2);
+    else if (/s$/.test(lw) && !/ss$/.test(lw) && VERBS.indexOf(lw.slice(0, -1)) >= 0) base = lw.slice(0, -1);
+    return base;
+  }
+  /** Rewrites any she/he/her/his/him… as they/them/their/themselves, fixing the verb that follows ("she was" → "they were"). */
+  function neutral(text) {
+    if (typeof text !== 'string' || !GENDERED.test(text)) return text;
+    var t = text;
+    t = t.replace(/\b(she|he)'s been\b/g, "they've been").replace(/\b(She|He)'s been\b/g, "They've been");
+    t = t.replace(/\b(she|he)'s\b/g, "they're").replace(/\b(She|He)'s\b/g, "They're");
+    t = t.replace(/\b(she|he)'d\b/g, "they'd").replace(/\b(She|He)'d\b/g, "They'd").replace(/\b(she|he)'ll\b/g, "they'll").replace(/\b(She|He)'ll\b/g, "They'll");
+    t = t.replace(/\b(herself|himself)\b/g, 'themselves').replace(/\b(Herself|Himself)\b/g, 'Themselves');
+    t = t.replace(/\bhers\b/g, 'theirs');
+    t = t.replace(/\bhis\b/g, 'their').replace(/\bHis\b/g, 'Their').replace(/\bhim\b/g, 'them').replace(/\bHim\b/g, 'Them');
+    t = t.replace(/\b(gave|give|gives|told|tell|asked|ask|offered|taught|helped|advised|reminded|urged|encouraged|guided|thanked|wished|let|tasked|invited|allowed|coached|pushed)\s+her\b/g, '$1 them');
+    t = t.replace(/\b(in|of|on|at|with|from|about|into|during|for|to|by|through|under|after|before|over|across|via|throughout|like|than)\s+her\s+(?!(?:to|and|or|that|if|how|what|why|where|whether|as)\b)(?=[a-z0-9])/gi, function (m, pr) { return pr + ' their '; });
+    t = t.replace(new RegExp('\\bher\\b(?=\\s+' + OBJ_AFTER + '\\b|\\s*[.,;:!?)"”’]|\\s*$)', 'g'), 'them').replace(/\bher\b/g, 'their').replace(/\bHer\b/g, 'Their');
+    t = t.replace(/\b(she|he)\b/g, 'they').replace(/\b(She|He)\b/g, 'They');
+    // verb agreement: they (adverb)? verb-s → plural
+    t = t.replace(/\b(they|They)((?:\s+(?:also|still|now|then|only|already|never|often|usually|clearly|really|actually|currently|mainly|mostly|sometimes|even|just|first))*)\s+([A-Za-z']+)\b/g, function (m, p, adv, w) {
+      var f = v3fix(w); if (!f) return m;
+      if (w.charAt(0) === w.charAt(0).toUpperCase()) f = f.charAt(0).toUpperCase() + f.slice(1);
+      return p + adv + ' ' + f;
+    });
+    // second verb in the same clause: "they study daily and tries hard" → "and try hard"
+    t = t.replace(/\b([Tt]hey\s+[a-z']+(?:\s+[a-z']+){0,5}?\s+(?:and|but|or)\s+)([a-z']+)\b/g, function (m, pre, w) { var f = v3fix(w); return f ? pre + f : m; });
+    return t;
+  }
+  /** Applies neutral() to every string inside a narrative/profile object (returns a new object). */
+  function neutralDeep(v) {
+    if (typeof v === 'string') return neutral(v);
+    if (Array.isArray(v)) return v.map(neutralDeep);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = neutralDeep(v[k]); }); return o; }
+    return v;
+  }
+
   // ---------------------------------------------------------------- report record → views (shared by portal + tests)
   /** Rebuilds the evaluation object (dates as Date) from a stored record. */
   function evalFromRecord(rec) {
@@ -428,7 +480,7 @@
       displayName: rec.student.displayName, programme: rec.student.programme, institute: rec.student.institute, background: rec.student.background,
       roleDiscussed: rec.student.roleDiscussed, domain: e.domain, panelist: ov.panelist || titleIfUpper(e.panelistSheet), twoPanelists: !!ov.twoPanelists,
       date: date, session: ov.session || 'Online · 30 minutes', strengths: e.strengths, improve: e.improve, oi: e.oi, oiText: e.oiText,
-      verdict: ov.verdict || e.rec, facts: facts, n: rec.narrative
+      verdict: ov.verdict || e.rec, facts: facts, n: neutralDeep(rec.narrative)
     };
   }
   /** Input row for computeCohort. */
@@ -445,7 +497,7 @@
     var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     var d = o.date || resolveInterviewDate(e).date;
     return {
-      sheetName: e.sheetName, pronoun: o.pronoun || '', college: e.college, domain: e.domain,
+      sheetName: e.sheetName, pronoun: 'they', college: e.college, domain: e.domain,
       panelist: o.panelist || titleIfUpper(e.panelistSheet), twoPanelists: !!o.twoPanelists,
       interviewDate: d ? d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : '',
       ratings: P.map(function (p) { return { param: p, rating: facts.ratings[p], word: WORD[facts.ratings[p]] }; }),
@@ -489,7 +541,7 @@
     parseEvaluationTable: parseEvaluationTable, resolveInterviewDate: resolveInterviewDate, toDate: toDate, ymd: ymd, titleIfUpper: titleIfUpper,
     computeFacts: computeFacts, finalVerdict: finalVerdict,
     tokens: tokens, nameScore: nameScore, fileKind: fileKind, matchFiles: matchFiles,
-    validateNarrative: validateNarrative, computeCohort: computeCohort,
+    validateNarrative: validateNarrative, computeCohort: computeCohort, neutral: neutral, neutralDeep: neutralDeep, GENDERED: GENDERED,
     evalFromRecord: evalFromRecord, studentView: studentView, cohortRow: cohortRow, aiFacts: aiFacts, cohortDigest: cohortDigest
   };
 });

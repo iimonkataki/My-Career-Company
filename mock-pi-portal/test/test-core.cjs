@@ -29,6 +29,9 @@ ok(e1.rec === 'Nearly ready' && Core.finalVerdict(e1, 'band') === 'Ready' && Cor
 const swap = Core.resolveInterviewDate({ dateSheet: new Date(Date.UTC(2026, 5, 12)), timestamp: new Date(Date.UTC(2026, 11, 6, 23, 44)) });
 ok(Core.ymd(swap.date) === '2026-12-06' && /day\/month swap/.test(swap.note), '12 June 2026 + timestamp 6 Dec → 6 December 2026');
 ok(Core.ymd(Core.resolveInterviewDate({ dateSheet: new Date(Date.UTC(2026, 11, 6)), timestamp: new Date(Date.UTC(2026, 11, 6)) }).date) === '2026-12-06', 'normal date kept');
+ok(SEED.every(r => !Core.GENDERED.test(JSON.stringify(r.narrative)) && r.student.pronoun === 'they'), 'all 13 stored reports use they/their (no he/she/his/her)');
+const gv = Core.validateNarrative(Object.assign({}, SEED[0].narrative, { verdict_text: 'The panelist praised her.' }), Core.studentView(SEED[0]).facts);
+ok(!gv.ok && /they \/ their/.test(gv.errors.join(' ')), 'a gendered word is reported as an error before saving');
 ok(Core.pct(1, 8) === '12%' && Core.pct(3, 8) === '38%' && Core.fixed(3.25, 1) === '3.2' && Core.fixed(3.15, 1) === '3.1' && Core.fixed(2.675, 2) === '2.67' && Core.fixed(0.125, 2) === '0.12' && Core.fixed(64.5, 0) === '64' && Core.fixed(65.5, 0) === '66', 'Python-style rounding');
 
 // ---- 3. cohort (BVIMSR institutional figures)
