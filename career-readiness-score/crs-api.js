@@ -1,6 +1,6 @@
 /* Career Readiness Score™ · calls to the private scoring service (Google Apps Script web app). */
-import { ENGINE_URL } from './crs-config.js?v=1.0';
-import { getToken } from './crs-auth.js?v=1.0';
+import { ENGINE_URL } from './crs-config.js?v=1.2';
+import { getToken } from './crs-auth.js?v=1.2';
 
 const TEST = typeof window !== 'undefined' && window.__CRS_TEST__ && ['localhost', '127.0.0.1'].includes(location.hostname) ? window.__CRS_TEST__ : null;
 const url = () => (TEST && TEST.engineUrl) || ENGINE_URL;

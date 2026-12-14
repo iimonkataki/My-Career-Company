@@ -1,5 +1,5 @@
 /* Career Readiness Score™ · Google sign-in (Firebase Auth, same project as Resume Fit Score). */
-import { firebaseConfig } from './crs-config.js?v=1.0';
+import { firebaseConfig } from './crs-config.js?v=1.2';
 
 let impl = null;
 const TEST = typeof window !== 'undefined' && window.__CRS_TEST__ && ['localhost', '127.0.0.1'].includes(location.hostname) ? window.__CRS_TEST__ : null;

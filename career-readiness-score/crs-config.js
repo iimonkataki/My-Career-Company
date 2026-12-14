@@ -27,6 +27,6 @@ export const ADMIN_EMAILS = [
 ];
 
 export const SUPPORT_EMAIL = 'support@mycareercompany.com';
-export const PORTAL_VERSION = 'crs-portal-1.0.0';
+export const PORTAL_VERSION = 'crs-portal-1.2.0';
 export const PDF_LIB_URL = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 export const PDF_LIB_SRI = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';

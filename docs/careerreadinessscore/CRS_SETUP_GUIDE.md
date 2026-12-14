@@ -1,4 +1,4 @@
-# Career Readiness Score™ portal: setup guide (v1.0)
+# Career Readiness Score™ portal: setup guide (v1.2)
 
 **What you get** at `www.mycareercompany.com/CareerReadinessScore`, in the same look as Resume Fit Score™:
 
@@ -6,7 +6,7 @@
 |---|---|---|
 | 🔬 Diagnostic Engine | Everyone, free, with no sign-up to start | Landing page and the 36-question short form (about 30 minutes). At the end the student signs in with any Google account (free); the answers are then scored and the report is tagged to that email |
 | 📄 My Reports | Any signed-in user | Their own reports only: view, download PDF, email again |
-| 📁 Report Repository | The 5 co-founder accounts | Every report: search, filters, cohort analytics by institute, CSV export, PDF, resend, delete |
+| 📁 Report Repository | The 5 co-founder accounts | Every report: search, filters, tick reports and assign the official college name (merges different spellings), live averages for any selection, college analytics, **Generate institutional report** for the ticked reports, CSV export, PDF, resend, delete |
 | 🔑 Access | The 5 co-founder accounts | Open (default) or Restricted mode; grants by email or whole domain (`@college.edu`) pre-fill the institute and programme; bulk grant, invitations, revoke, activity log |
 
 **Co-founder accounts:** ibonkataki@, iimonkataki@, anirbanroy@, support@mycareercompany.com and upam.patra@gmail.com.
@@ -82,8 +82,21 @@ Optional **Prompt 4** adds "Career Readiness Score™" to the website's **Tools*
 
 - **A new campus batch.** Nothing is needed: share the link. To show the institute and programme exactly on every report, grant the college's email domain (for example `@spjimr.org`) in **Access**; it wins over what students type. For Gmail users, grant emails one by one or use **Bulk grant**, which can also send invitation emails.
 - **Restricted mode** (optional, for example for a closed paid cohort). Switch **Access mode** to **Restricted**: then only granted emails and domains (and co-founders) can submit. Switch back to **Open** afterwards.
+- **Merging college names.** Students type their college differently (BVIMSR, BVIMSR Navi Mumbai, the full form…). In **Report Repository**:
+  1. Search a part of the name (for example `bvim`) or pick **Unassigned only**.
+  2. Tick the reports (the box in the table header ticks every report shown); the panel shows live averages for your selection.
+  3. Type the official name (it autocompletes names you used before) and click **Assign college to selected**.
+
+  **Institute analytics** and the CSV then use your name; 🏛️ marks assigned colleges. **Clear assignment** undoes it. The student's own report keeps what they typed. Every assignment is in the Access tab's activity log.
+- **Institutional report.** In **Report Repository**:
+  1. Tick the reports to include (for example all reports assigned to one college) and click **📊 Generate institutional report**.
+  2. Check the pre-filled Institution name, Cohort and Prepared for.
+  3. Keep **Use only the latest report for each student** ticked, so students who took it twice are counted once.
+  4. Click **Generate and download PDF**.
+
+  The 9-page PDF downloads at once, and a copy is saved in support@'s Drive under **MCC Career Readiness Score → Institutional reports (PDF)**, logged in the activity log. Students are listed by name only if they ticked "share my results with my institute"; everyone else counts in the averages. Under 10 students, results are indicative only.
 - **Where data lives.** support@'s Drive → **MCC Career Readiness Score**:
-  - **Reports (PDF)** holds the PDFs;
+  - **Reports (PDF)** holds the student PDFs; **Institutional reports (PDF)** holds the cohort reports;
   - **Responses and report data (JSON)** holds the full answers and results;
   - **MCC Career Readiness Score – Database** has the tabs Reports, Access, Audit and Settings.
 

@@ -1,10 +1,10 @@
-/* My Career Company · Career Readiness Score™ portal · app (crs-portal-1.0.0)
+/* My Career Company · Career Readiness Score™ portal · app (crs-portal-1.2.0)
  * Tabs: Diagnostic Engine (everyone) · My Reports (signed in) · Report Repository and Access (5 co-founders).
  * Scoring happens on the private Apps Script service; this file never sees answer keys. */
-import { ADMIN_EMAILS, SUPPORT_EMAIL, PORTAL_VERSION, PDF_LIB_URL, PDF_LIB_SRI } from './crs-config.js?v=1.0';
-import { initAuth, currentUser, signIn, signOutUser } from './crs-auth.js?v=1.0';
-import { call, engineConfigured } from './crs-api.js?v=1.0';
-import { CRS_QUESTIONS as Q } from './crs-questions.js?v=1.0';
+import { ADMIN_EMAILS, SUPPORT_EMAIL, PORTAL_VERSION, PDF_LIB_URL, PDF_LIB_SRI } from './crs-config.js?v=1.2';
+import { initAuth, currentUser, signIn, signOutUser } from './crs-auth.js?v=1.2';
+import { call, engineConfigured } from './crs-api.js?v=1.2';
+import { CRS_QUESTIONS as Q } from './crs-questions.js?v=1.2';
 
 const TEST = window.__CRS_TEST__ && ['localhost', '127.0.0.1'].includes(location.hostname) ? window.__CRS_TEST__ : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -58,8 +58,7 @@ function busy(btn, on, label) {
   if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.textContent = label || 'Please wait…'; }
   else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
 }
-const isCoFounderEmail = () => !!(S.user && ADMIN_EMAILS.includes(String(S.user.email || '').toLowerCase()));
-const isAdmin = () => isCoFounderEmail() && (!S.who || S.who.isAdmin !== false);
+const isAdmin = () => !!(S.who && S.who.isAdmin && S.user && ADMIN_EMAILS.includes(String(S.user.email || '').toLowerCase()));
 const bandChip = (band) => {
   const b = String(band || '').toUpperCase();
   const cls = b === 'PLACEMENT READY' || b === 'STRONG' ? 'chip-strong' : (b === 'MODERATE' ? 'chip-moderate' : 'chip-needs');
@@ -71,20 +70,8 @@ function renderHeaderUser() {
   const box = $('#headerUser'); box.innerHTML = '';
   if (!S.user) { box.append(h('button', { class: 'btn-secondary btn-sm', id: 'btnSignInTop', onclick: doSignIn }, 'Sign in')); return; }
   const email = S.user.email || '';
-  const name = S.user.displayName || email.split('@')[0] || email;
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || email.charAt(0).toUpperCase();
-  const avatar = h('span', { class: 'auth-admin-avatar' },
-    S.user.photoURL
-      ? h('img', { class: 'auth-admin-avatar-img', src: S.user.photoURL, alt: '', referrerpolicy: 'no-referrer' })
-      : h('span', { class: 'auth-admin-avatar-initials', text: initials }));
-  const tagText = isCoFounderEmail() ? 'Co-Founder · Admin' : email;
-  const pill = h('div', { class: 'auth-admin-pill', title: email },
-    avatar,
-    h('div', { class: 'auth-admin-info' },
-      h('span', { class: 'auth-admin-name', text: name }),
-      h('span', { class: 'auth-admin-tag' + (isCoFounderEmail() ? '' : ' is-user'), text: tagText })),
-    h('button', { class: 'btn-admin-signout', type: 'button', onclick: async () => { await signOutUser(); toast('Signed out.'); } }, 'Sign Out'));
-  box.append(pill);
+  box.append(h('span', { class: 'user-chip', title: email }, h('span', { class: 'avatar', text: (S.user.displayName || email).charAt(0).toUpperCase() }), h('span', { class: 'email', text: email })),
+    h('button', { class: 'btn-link', onclick: async () => { await signOutUser(); toast('Signed out.'); } }, 'Sign out'));
 }
 function renderTabs() {
   $('#tab-repository').hidden = !isAdmin(); $('#tab-access').hidden = !isAdmin();
@@ -92,7 +79,7 @@ function renderTabs() {
   setBadge('#badge-reports', S.who ? S.who.myReports : 0);
   setBadge('#badge-repository', S.admin ? S.admin.length : 0);
   setBadge('#badge-access', S.access ? S.access.entries.filter((e) => e.status === 'active').length + S.access.admins.length : 0);
-  if (!isAdmin() && (S.view === 'repository' || S.view === 'access')) setView('diagnostic');
+  if (S.user && S.who && !isAdmin() && (S.view === 'repository' || S.view === 'access')) setView('diagnostic');
 }
 function setView(view, push = true) {
   S.view = view;
@@ -541,7 +528,7 @@ function loadPdfLib() {
   return pdfLibPromise;
 }
 async function buildPdf(rep) {
-  const [PDFLib, assets, builder] = await Promise.all([loadPdfLib(), import('./crs-assets.js?v=1.0'), import('./crs-report-pdf.js?v=1.0')]);
+  const [PDFLib, assets, builder] = await Promise.all([loadPdfLib(), import('./crs-assets.js?v=1.2'), import('./crs-report-pdf.js?v=1.2')]);
   return builder.buildReportPdf(rep, PDFLib, assets.CRS_ASSETS);
 }
 function bytesToB64(bytes) { let s = ''; const CH = 0x8000; for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); return btoa(s); }
@@ -617,65 +604,181 @@ const DIMS = Q.parts.map((p) => p.code);
 const DIM_SHORT = { RP: 'Resume', CM: 'Comm.', BK: 'Business', GD: 'GD', CS: 'Case', PI: 'Interview', RR: 'Role' };
 const csvCell = (v) => { let s = String(v === undefined || v === null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function exportCsv(rows) {
-  const head = ['Report ID', 'Created (IST)', 'Name', 'Email', 'Institute', 'Programme', 'Stage', 'Primary family', 'Secondary family', 'Target industries', 'Work experience', 'CRS', 'CRS (raw)', 'Band']
+  const head = ['Report ID', 'Created (IST)', 'Name', 'Email', 'College (assigned)', 'Institute (as typed)', 'Programme', 'Stage', 'Primary family', 'Secondary family', 'Target industries', 'Work experience', 'CRS', 'CRS (raw)', 'Band']
     .concat(Q.parts.map((p) => p.name)).concat(['Reliability', 'Minutes taken', 'PDF saved', 'Email status']);
-  const lines = [head.map(csvCell).join(',')].concat(rows.map((r) => [r.reportId, r.created, r.name, r.email, r.institute, r.programme, r.stage, r.primary, r.secondary, r.industries, r.workex, r.crs, r.crsRaw, r.band]
+  const lines = [head.map(csvCell).join(',')].concat(rows.map((r) => [r.reportId, r.created, r.name, r.email, r.college || '', r.institute, r.programme, r.stage, r.primary, r.secondary, r.industries, r.workex, r.crs, r.crsRaw, r.band]
     .concat(DIMS.map((k) => r.dims[k])).concat([r.reliability, r.minutes, r.hasPdf ? 'Y' : 'N', r.emailStatus]).map(csvCell).join(',')));
   const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob); const a = h('a', { href: url, download: 'CRS_reports_' + new Date().toISOString().slice(0, 10) + '.csv' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 const cellColor = (v) => (v >= 75 ? '#7FD3A6' : v >= 60 ? '#D4AF7C' : v >= 45 ? '#E8A87C' : '#E78B8B');
+const effCollege = (r) => (r.college ? r.college : (r.institute || 'Not provided'));
+const isAssigned = (r) => !!r.college;
+const avgOf = (rows, fn) => rows.reduce((a, r) => a + Number(fn(r) || 0), 0) / rows.length;
 async function renderRepository(force) {
   const v = $('#view-repository'); v.innerHTML = '';
   if (!isAdmin()) { v.append(signInCard('This section is available to My Career Company co-founders only.')); return; }
-  v.append(viewHead('Career Clinic • Institutional Archive', 'Report Repository & Archive', 'Every Career Readiness Score™ report, with responses and PDFs stored in support@mycareercompany.com’s Google Drive.'),
+  v.append(viewHead('Career Clinic • Institutional Archive', 'Report Repository & Archive', 'Every Career Readiness Score™ report, with responses and PDFs stored in support@mycareercompany.com’s Google Drive. Tick reports and assign the official college name, so the same college typed in different ways is averaged together.'),
     h('div', { class: 'prefill', style: 'margin-bottom:16px' }, h('span', { text: '🔒 Google Drive & Sheets (support@) linked' }), h('span', { text: '👥 Restricted to ' + ADMIN_EMAILS.length + ' co-founder accounts' })));
   const holder = h('div', {}, h('div', { class: 'gate', style: 'margin:10px auto' }, h('div', { class: 'spinner' }), h('p', { text: 'Loading reports…' }))); v.append(holder);
   try { if (force || !S.admin) S.admin = (await call('adminList')).reports; renderTabs(); } catch (e) { holder.innerHTML = ''; holder.append(h('div', { class: 'card empty' }, h('h3', { text: 'Could not load reports' }), h('p', { text: e.message }))); return; }
   holder.innerHTML = '';
   const all = S.admin;
-  const uniq = new Set(all.map((r) => String(r.email).toLowerCase())).size, avg = all.length ? (all.reduce((a, r) => a + Number(r.crs || 0), 0) / all.length).toFixed(1) : '–';
-  const strong = all.filter((r) => Number(r.crs) >= 75).length, insts = new Set(all.map((r) => r.institute || 'Not provided')).size;
-  holder.append(h('div', { class: 'stats-row' }, [[all.length, 'Reports'], [uniq, 'Unique students'], [avg, 'Average CRS'], [strong, 'Strong or above (75+)'], [insts, 'Institutes']].map(([n, l]) => h('div', { class: 'stat-card' }, h('div', { class: 'stat-num', text: String(n) }), h('div', { class: 'stat-label', text: l })))));
-  const instList = Array.from(new Set(all.map((r) => r.institute || 'Not provided'))).sort();
+  const selected = S.repoSel instanceof Set ? S.repoSel : (S.repoSel = new Set());
+  Array.from(selected).forEach((id) => { if (!all.some((r) => r.reportId === id)) selected.delete(id); });
+  const uniq = new Set(all.map((r) => String(r.email).toLowerCase())).size, avg = all.length ? avgOf(all, (r) => r.crsRaw).toFixed(1) : '–';
+  const strong = all.filter((r) => Number(r.crs) >= 75).length, insts = new Set(all.map(effCollege)).size, unassigned = all.filter((r) => !isAssigned(r)).length;
+  holder.append(h('div', { class: 'stats-row' }, [[all.length, 'Reports'], [uniq, 'Unique students'], [avg, 'Average CRS'], [strong, 'Strong or above (75+)'], [unassigned, 'College not yet assigned']].map(([n, l]) => h('div', { class: 'stat-card' }, h('div', { class: 'stat-num', text: String(n) }), h('div', { class: 'stat-label', text: l })))));
+  const colleges = Array.from(new Set(all.map(effCollege))).sort((x, y) => x.localeCompare(y));
+  const assignedNames = Array.from(new Set(all.filter(isAssigned).map((r) => r.college))).sort((x, y) => x.localeCompare(y));
   const fams = Array.from(new Set(all.map((r) => r.primary))).sort();
-  const f = { q: '', inst: '', band: '', fam: '', sort: 'new' };
-  const search = h('input', { type: 'search', placeholder: 'Search name, email or report ID…', oninput: (e) => { f.q = e.target.value.toLowerCase(); draw(); } });
-  const sel = (opts, key, first) => h('select', { onchange: (e) => { f[key] = e.target.value; draw(); } }, h('option', { value: '', text: first }), opts.map((o) => h('option', { value: o, text: o })));
-  const sortSel = h('select', { onchange: (e) => { f.sort = e.target.value; draw(); } }, [['new', 'Newest first'], ['old', 'Oldest first'], ['high', 'Highest CRS'], ['low', 'Lowest CRS']].map(([v2, l]) => h('option', { value: v2, text: l })));
+  const f = S.repoFilter || (S.repoFilter = { q: '', inst: '', band: '', fam: '', sort: 'new' });
+  const search = h('input', { type: 'search', id: 'repoSearch', value: f.q, placeholder: 'Search name, email, report ID or college as typed…', oninput: (e) => { f.q = e.target.value.toLowerCase(); draw(); } });
+  const sel = (opts, key, first) => h('select', { onchange: (e) => { f[key] = e.target.value; draw(); } }, h('option', { value: '', text: first }), opts.map((o) => h('option', { value: o[0], text: o[1], selected: f[key] === o[0] ? true : null })));
+  const sortSel = h('select', { onchange: (e) => { f.sort = e.target.value; draw(); } }, [['new', 'Newest first'], ['old', 'Oldest first'], ['high', 'Highest CRS'], ['low', 'Lowest CRS']].map(([v2, l]) => h('option', { value: v2, text: l, selected: f.sort === v2 ? true : null })));
   let filtered = all;
-  holder.append(h('div', { class: 'toolbar' }, search, sel(instList, 'inst', 'All institutes'), sel(['PLACEMENT READY', 'STRONG', 'MODERATE', 'NEEDS WORK'], 'band', 'All bands'), sel(fams, 'fam', 'All primary families'), sortSel,
+  holder.append(h('div', { class: 'toolbar' }, search,
+    sel([['__unassigned', 'Unassigned only']].concat(colleges.map((c) => [c, c])), 'inst', 'All colleges'),
+    sel([['PLACEMENT READY', 'Placement ready'], ['STRONG', 'Strong'], ['MODERATE', 'Moderate'], ['NEEDS WORK', 'Needs work']], 'band', 'All bands'),
+    sel(fams.map((x) => [x, x]), 'fam', 'All primary families'), sortSel,
     h('button', { class: 'btn-secondary btn-sm', onclick: () => exportCsv(filtered) }, '📥 Export CSV'), h('button', { class: 'btn-ghost btn-sm', onclick: () => renderRepository(true) }, '🔄 Refresh')));
+  // selection panel: live averages + assign college
+  const selBox = h('div', { class: 'card', id: 'selPanel', style: 'margin-bottom:14px' });
+  const list = h('datalist', { id: 'collegeNames' }, assignedNames.map((n) => h('option', { value: n })));
+  const nameIn = h('input', { type: 'text', id: 'collegeName', list: 'collegeNames', maxlength: '120', placeholder: 'Official college name, e.g. BVIMSR, Navi Mumbai' });
+  holder.append(list, selBox);
   const tableBox = h('div', {}); const cohortBox = h('div', { class: 'section' }); holder.append(tableBox, cohortBox);
+  async function assign(name) {
+    const ids = Array.from(selected);
+    if (!ids.length) { toast('Tick at least one report first.', true); return; }
+    if (name !== '' && !name.trim()) { toast('Type the college name.', true); return; }
+    const btn = name ? $('#btnAssignCollege') : $('#btnClearCollege'); busy(btn, true, 'Saving…');
+    try {
+      const out = await call('adminSetCollege', { reportIds: ids, college: name.trim() }, { retry: false });
+      all.forEach((r) => { if (selected.has(r.reportId)) r.college = out.college; });
+      toast(name ? 'College set to “' + out.college + '” for ' + out.updated + ' report(s).' : 'Assigned college cleared for ' + out.updated + ' report(s).');
+      selected.clear(); renderRepository(false);
+    } catch (e) { toast(e.message, true); busy(btn, false); }
+  }
+  function drawSel() {
+    selBox.innerHTML = '';
+    const rows = all.filter((r) => selected.has(r.reportId));
+    if (!rows.length) {
+      selBox.append(h('div', { class: 'section-eyebrow', text: 'Group reports into one college' }),
+        h('p', { text: 'Tick the reports that belong to the same college (tip: search “bvim” and use the tick-all box in the table header), type the official name and click Assign. The college average and Institute analytics below then use your name instead of what each student typed.' }));
+      return;
+    }
+    const typed = Array.from(new Set(rows.map((r) => r.institute || 'Not provided')));
+    selBox.append(h('div', { class: 'section-eyebrow', text: rows.length + ' report' + (rows.length > 1 ? 's' : '') + ' selected · live averages' }),
+      h('div', { class: 'stats-row', style: 'margin:10px 0' }, [[rows.length, 'Selected'], [new Set(rows.map((r) => String(r.email).toLowerCase())).size, 'Students'], [avgOf(rows, (r) => r.crsRaw).toFixed(1), 'Average CRS'],
+        [Math.round(rows.filter((r) => Number(r.crs) >= 75).length / rows.length * 100) + '%', 'Strong+ share'], [typed.length, 'Different spellings']].map(([n, l]) => h('div', { class: 'stat-card' }, h('div', { class: 'stat-num', text: String(n) }), h('div', { class: 'stat-label', text: l })))),
+      h('div', { class: 'cohort-bars', style: 'max-width:520px' }, DIMS.map((d2) => { const val = avgOf(rows, (r) => r.dims[d2]); return h('span', { title: DIM_SHORT[d2] + ' ' + val.toFixed(1), style: 'background:' + cellColor(val), text: DIM_SHORT[d2] + ' ' + Math.round(val) }); })),
+      h('p', { class: 'hero-note', text: 'Typed by students: ' + typed.join(' · ') }),
+      h('div', { class: 'toolbar', style: 'margin:12px 0 0' }, nameIn,
+        h('button', { class: 'btn-primary btn-sm', id: 'btnAssignCollege', onclick: () => assign(nameIn.value || ' ') }, '🏛️ Assign college to selected'),
+        h('button', { class: 'btn-ghost btn-sm', id: 'btnClearCollege', onclick: () => { if (confirm('Remove the assigned college from the selected reports?')) assign(''); } }, 'Clear assignment'),
+        h('button', { class: 'btn-secondary btn-sm', id: 'btnInstReport', onclick: () => openInstitutionModal(rows) }, '📊 Generate institutional report'),
+        h('button', { class: 'btn-ghost btn-sm', onclick: () => { selected.clear(); draw(); } }, 'Clear selection')));
+  }
   function draw() {
-    filtered = all.filter((r) => (!f.q || [r.name, r.email, r.reportId].join(' ').toLowerCase().includes(f.q)) && (!f.inst || (r.institute || 'Not provided') === f.inst) && (!f.band || r.band === f.band) && (!f.fam || r.primary === f.fam));
+    filtered = all.filter((r) => (!f.q || [r.name, r.email, r.reportId, r.institute, r.college].join(' ').toLowerCase().includes(f.q))
+      && (!f.inst || (f.inst === '__unassigned' ? !isAssigned(r) : effCollege(r) === f.inst)) && (!f.band || r.band === f.band) && (!f.fam || r.primary === f.fam));
     const srt = { new: (a, b) => String(b.createdIso).localeCompare(String(a.createdIso)), old: (a, b) => String(a.createdIso).localeCompare(String(b.createdIso)), high: (a, b) => b.crsRaw - a.crsRaw, low: (a, b) => a.crsRaw - b.crsRaw }[f.sort];
     filtered = filtered.slice().sort(srt);
     tableBox.innerHTML = '';
     if (!filtered.length) { tableBox.append(h('div', { class: 'card empty' }, h('div', { class: 'icon', text: '📂' }), h('h3', { text: 'No reports found' }), h('p', { text: all.length ? 'No reports match your filters.' : 'Reports appear here as soon as students submit.' }))); }
     else {
+      const allOn = filtered.every((r) => selected.has(r.reportId));
+      const headBox = h('input', { type: 'checkbox', id: 'selAll', 'aria-label': 'Select all reports shown', checked: allOn ? true : null, onchange: (e) => { filtered.forEach((r) => { if (e.target.checked) selected.add(r.reportId); else selected.delete(r.reportId); }); draw(); } });
       const tb = h('tbody');
-      filtered.forEach((r) => tb.append(h('tr', {}, h('td', { text: r.created }), h('td', { html: '<b>' + esc(r.name) + '</b><br><span style="font-size:11.5px">' + esc(r.email) + '</span>' }), h('td', { text: r.institute || '–' }), h('td', { text: r.primary }),
-        h('td', { class: 'num', html: '<b>' + esc(r.crs) + '</b>' }), h('td', {}, bandChip(r.band)), h('td', { class: 'num', text: Math.round(r.dims.PI) }), h('td', { class: 'num', text: Math.round(r.dims.RR) }), h('td', { text: r.reliability }),
+      filtered.forEach((r) => tb.append(h('tr', { style: selected.has(r.reportId) ? 'background:rgba(212,175,124,0.08)' : null },
+        h('td', {}, h('input', { type: 'checkbox', class: 'rowSel', 'data-id': r.reportId, 'aria-label': 'Select report ' + r.reportId, checked: selected.has(r.reportId) ? true : null, onchange: (e) => { if (e.target.checked) selected.add(r.reportId); else selected.delete(r.reportId); draw(); } })),
+        h('td', { text: r.created }), h('td', { html: '<b>' + esc(r.name) + '</b><br><span style="font-size:11.5px">' + esc(r.email) + '</span>' }),
+        h('td', { style: 'min-width:190px', html: isAssigned(r) ? '<b>🏛️ ' + esc(r.college) + '</b>' + ((r.institute || '') !== r.college ? '<br><span style="font-size:11.5px">typed: ' + esc(r.institute || '–') + '</span>' : '')
+          : esc(r.institute || '–') + '<br><span class="chip chip-needs" style="font-size:9.5px;padding:1px 7px">not assigned</span>' }),
+        h('td', { text: r.primary }), h('td', { class: 'num', html: '<b>' + esc(r.crs) + '</b>' }), h('td', {}, bandChip(r.band)), h('td', { class: 'num', text: Math.round(r.dims.PI) }), h('td', { class: 'num', text: Math.round(r.dims.RR) }), h('td', { text: r.reliability }),
         h('td', { text: (r.hasPdf ? 'PDF ✓' : 'PDF –') + ' · ' + r.emailStatus }),
         h('td', {}, h('div', { class: 'acts' }, h('button', { class: 'btn-secondary btn-sm', onclick: (e) => viewStored(r.reportId, e.target) }, 'View'), h('button', { class: 'btn-secondary btn-sm', onclick: (e) => downloadStored(r.reportId, e.target) }, 'PDF'),
           h('button', { class: 'btn-ghost btn-sm', onclick: (e) => resend(r.reportId, e.target) }, 'Email'), h('button', { class: 'btn-danger btn-sm', onclick: () => confirmDelete(r) }, 'Delete'))))));
-      tableBox.append(h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ['Date (IST)', 'Student', 'Institute', 'Primary', 'CRS', 'Band', 'PI', 'RR', 'Reliability', 'PDF · email', 'Actions'].map((x) => h('th', { text: x })))), tb)));
+      tableBox.append(h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, headBox), ['Date (IST)', 'Student', 'College', 'Primary', 'CRS', 'Band', 'PI', 'RR', 'Reliability', 'PDF · email', 'Actions'].map((x) => h('th', { text: x })))), tb)));
     }
+    drawSel();
     cohortBox.innerHTML = '';
-    const groups = {}; filtered.forEach((r) => { const k = r.institute || 'Not provided'; (groups[k] = groups[k] || []).push(r); });
-    const keys = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+    const groups = {}; filtered.forEach((r) => { const k = (isAssigned(r) ? '1|' : '0|') + effCollege(r); (groups[k] = groups[k] || []).push(r); });
+    const keys = Object.keys(groups).sort((a, b) => (b.charAt(0) - a.charAt(0)) || (groups[b].length - groups[a].length));
     if (!keys.length) return;
     const tb2 = h('tbody');
-    keys.forEach((k) => { const g = groups[k], av = (fn) => g.reduce((a, r) => a + Number(fn(r)), 0) / g.length;
-      tb2.append(h('tr', {}, h('td', { html: '<b>' + esc(k) + '</b>' }), h('td', { class: 'num', text: g.length }), h('td', { class: 'num', html: '<b>' + av((r) => r.crsRaw).toFixed(1) + '</b>' }),
+    keys.forEach((k) => { const g = groups[k], assigned = k.charAt(0) === '1', name = k.slice(2);
+      tb2.append(h('tr', {}, h('td', { html: assigned ? '<b>🏛️ ' + esc(name) + '</b>' : esc(name) + '<br><span style="font-size:11px">as typed by student · not assigned</span>' }), h('td', { class: 'num', text: g.length }), h('td', { class: 'num', html: '<b>' + avgOf(g, (r) => r.crsRaw).toFixed(1) + '</b>' }),
         h('td', { class: 'num', text: Math.round(g.filter((r) => Number(r.crs) >= 75).length / g.length * 100) + '%' }),
-        h('td', {}, h('div', { class: 'cohort-bars' }, DIMS.map((d2) => { const val = av((r) => r.dims[d2]); return h('span', { title: DIM_SHORT[d2] + ' ' + val.toFixed(1), style: 'background:' + cellColor(val), text: Math.round(val) }); }))))); });
-    cohortBox.append(h('div', { class: 'section-head' }, h('div', { class: 'section-eyebrow', text: 'Cohort intelligence' }), h('h2', { style: 'font-size:20px', text: '🎓 Institute analytics' }), h('p', { text: 'Average scores by institute for the reports shown above. Dimension order: ' + DIMS.map((d2) => DIM_SHORT[d2]).join(' · ') + '.' })),
-      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ['Institute', 'Reports', 'Avg CRS', 'Strong+ share', 'Average by dimension'].map((x) => h('th', { text: x })))), tb2)));
+        h('td', {}, h('div', { class: 'cohort-bars' }, DIMS.map((d2) => { const val = avgOf(g, (r) => r.dims[d2]); return h('span', { title: DIM_SHORT[d2] + ' ' + val.toFixed(1), style: 'background:' + cellColor(val), text: Math.round(val) }); }))))); });
+    cohortBox.append(h('div', { class: 'section-head' }, h('div', { class: 'section-eyebrow', text: 'Cohort intelligence' }), h('h2', { style: 'font-size:20px', text: '🎓 Institute analytics' }), h('p', { text: 'College averages for the reports shown above. 🏛️ rows use the college name you assigned; other rows still use what students typed, so assign them to merge spellings. Dimension order: ' + DIMS.map((d2) => DIM_SHORT[d2]).join(' · ') + '.' })),
+      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl', id: 'cohortTable' }, h('thead', {}, h('tr', {}, ['College', 'Reports', 'Avg CRS', 'Strong+ share', 'Average by dimension'].map((x) => h('th', { text: x })))), tb2)));
   }
   draw();
 }
+// ---------------------------------------------------------------- institutional report (co-founders)
+function topOf(arr) { const c = {}; arr.forEach((x) => { if (x) c[x] = (c[x] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b))[0] || ''; }
+function latestPerStudent(rows) {
+  const m = {};
+  rows.forEach((r) => { const k = String(r.email).toLowerCase(); if (!m[k] || String(r.createdIso) > String(m[k].createdIso)) m[k] = r; });
+  return rows.filter((r) => m[String(r.email).toLowerCase()] === r);
+}
+function istYmd() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+function istLong() { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); }
+function openInstitutionModal(rows) {
+  if (!rows.length) { toast('Tick at least one report first.', true); return; }
+  const unique = latestPerStudent(rows), dups = rows.length - unique.length;
+  const institution = topOf(rows.map(effCollege));
+  const cohortGuess = [topOf(rows.map((r) => r.programme)), topOf(rows.map((r) => r.stage))].filter(Boolean).join(' · ');
+  const fInst = h('input', { type: 'text', id: 'instName', maxlength: '120', value: institution });
+  const fCohort = h('input', { type: 'text', id: 'instCohort', maxlength: '120', value: cohortGuess, placeholder: 'e.g. PGDM 2025–27 · final placements' });
+  const fFor = h('input', { type: 'text', id: 'instFor', maxlength: '120', value: institution });
+  const fDedupe = h('input', { type: 'checkbox', id: 'instDedupe', checked: dups ? true : null, disabled: dups ? null : true });
+  const countLine = h('p', { class: 'hero-note' });
+  const setCount = () => { const nUse = fDedupe.checked ? unique.length : rows.length; countLine.textContent = nUse + ' report' + (nUse === 1 ? '' : 's') + ' will be included' + (nUse < 10 ? '. Small selection: results for fewer than 10 students are indicative only.' : '.'); };
+  fDedupe.addEventListener('change', setCount); setCount();
+  const status = h('div', { class: 'pdf-status', id: 'instStatus', hidden: true }, h('span', { class: 'dot' }), h('span', { class: 'msg' }));
+  const setSt = (kind, msg) => { status.hidden = false; status.className = 'pdf-status ' + (kind || ''); status.querySelector('.msg').textContent = msg; };
+  let lastPdf = null, lastName = '';
+  const again = h('button', { class: 'btn-ghost btn-sm', hidden: true, onclick: () => { if (lastPdf) downloadBytes(lastPdf, lastName); } }, '⬇ Download again');
+  const go = h('button', { class: 'btn-primary', id: 'btnInstGenerate', onclick: async () => {
+    const instName = fInst.value.trim(); if (!instName) { toast('Type the institution name.', true); return; }
+    const use = fDedupe.checked ? unique : rows;
+    busy(go, true, 'Generating…');
+    try {
+      const ids = use.map((r) => r.reportId), items = [], missing = [];
+      for (let i = 0; i < ids.length; i += 25) {
+        setSt('', 'Loading reports ' + Math.min(i + 25, ids.length) + ' of ' + ids.length + '…');
+        const got = await call('adminGetReports', { reportIds: ids.slice(i, i + 25) }, { timeout: 120000 });
+        got.reports.forEach((x) => items.push({ report: x.report, share: x.share }));
+        missing.push(...got.missing);
+      }
+      if (!items.length) throw new Error('None of the selected reports could be loaded.');
+      setSt('', 'Building the institutional report…');
+      const [PDFLib, assets, instMod, instPdf] = await Promise.all([loadPdfLib(), import('./crs-assets.js?v=1.2'), import('./crs-institution.js?v=1.2'), import('./crs-institution-pdf.js?v=1.2')]);
+      const ymd = istYmd();
+      const meta = { institution: instName, cohort: fCohort.value.trim() || '\u2013', preparedFor: fFor.value.trim() || instName, preparedBy: 'My Career Company',
+        reportId: 'CRS-INST-' + ymd.replace(/-/g, '') + '-' + Math.random().toString(16).slice(2, 8).toUpperCase(), dateLabel: istLong() };
+      const data = instMod.buildInstitution(items, meta);
+      const bytes = await instPdf.buildInstitutionPdf(data, PDFLib, assets.CRS_ASSETS, {});
+      lastPdf = bytes; lastName = 'CRS_Institutional_Report_' + (instName.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 50) || 'Institution') + '_' + ymd + '.pdf';
+      downloadBytes(bytes, lastName); again.hidden = false;
+      setSt('', 'Downloaded. Saving a copy to Google Drive…');
+      await call('adminSaveInstitutionPdf', { pdf: bytesToB64(bytes), filename: lastName, institution: instName, count: items.length }, { timeout: 120000, retry: false });
+      setSt('ok', 'Done: ' + items.length + ' reports included. Downloaded, and a copy is saved in Google Drive (MCC Career Readiness Score › Institutional reports (PDF)).' + (missing.length ? ' ' + missing.length + ' report(s) could not be found and were left out.' : ''));
+    } catch (e) { setSt('err', (lastPdf ? 'Downloaded, but the Drive copy failed: ' : 'Could not generate the report: ') + e.message); }
+    finally { busy(go, false); }
+  } }, '📊 Generate and download PDF');
+  modal(h('div', {}, h('div', { class: 'section-eyebrow', text: 'Institutional report' }), h('h2', { style: 'font-size:22px;margin-bottom:6px', text: 'Generate institutional report' }),
+    h('p', { style: 'margin-bottom:14px;color:var(--color-text-secondary);font-size:13.5px', text: rows.length + ' report' + (rows.length === 1 ? '' : 's') + ' ticked, from ' + unique.length + ' student' + (unique.length === 1 ? '' : 's') + '. The report combines exactly these reports. Students are listed by name only if they agreed to share their results with their institute.' }),
+    h('div', { class: 'field' }, h('label', { text: 'Institution name (cover and headers)' }), fInst),
+    h('div', { class: 'field' }, h('label', { text: 'Cohort (for example: PGDM 2025–27 · final placements)' }), fCohort),
+    h('div', { class: 'field' }, h('label', { text: 'Prepared for' }), fFor),
+    h('label', { class: 'opt', style: 'margin-bottom:8px' }, fDedupe, h('span', { text: dups ? 'Use only the latest report for each student (' + dups + ' earlier report' + (dups === 1 ? '' : 's') + ' from the same students will be left out)' : 'Each student has one report in this selection' })),
+    countLine, h('div', { class: 'actions' }, go, again), status), { wide: false });
+}
+
 function confirmDelete(r) {
   const inp = h('input', { type: 'text', placeholder: 'Type DELETE to confirm' });
   const btn = h('button', { class: 'btn-danger', onclick: async () => {
