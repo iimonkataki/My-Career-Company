@@ -1,6 +1,6 @@
 /**
  * MY CAREER COMPANY — MENTOR ONBOARDING ENGINE
- * Handles validation, live card preview, local backup, Firestore persistence, and webhook sync.
+ * Handles validation, header auth, allow-listed Excel export, local backup, and Firestore persistence.
  */
 (function () {
   'use strict';
@@ -14,10 +14,6 @@
     appId: "1:496139507516:web:ca32dda9e9822c1c45f039",
     measurementId: "G-6GK1XN2NKZ"
   };
-
-  const GOOGLE_SHEETS_WEBHOOK_URL =
-    window.GOOGLE_SHEETS_WEBHOOK_URL ||
-    "https://script.google.com/macros/s/AKfycbxH9SO8xJ7jym99FZwHL9WkB2j1KDWbzppSrlCzD9UOqAEYxgS-aWiY-DF2dud7sG1k/exec";
 
   const ALLOWED_EXPORT_EMAILS = [
     'upam.patra@gmail.com',
@@ -642,36 +638,11 @@
       }
     }
 
-    let sheetsSuccess = false;
-    if (GOOGLE_SHEETS_WEBHOOK_URL && GOOGLE_SHEETS_WEBHOOK_URL.trim() !== '') {
-      try {
-        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            ...record,
-            leadId: applicationId,
-            name: record.fullName,
-            role: record.designation,
-            institution: record.organization,
-            programme: record.collegeBranch,
-            size: 'Class of ' + record.graduationYear,
-            message: 'LinkedIn: ' + record.linkedinUrl
-          })
-        });
-        sheetsSuccess = true;
-      } catch (sheetErr) {
-        console.warn('[MCC Mentor Onboarding] Webhook forwarding notice:', sheetErr.message);
-      }
-    }
-
     return {
       success: true,
       applicationId: applicationId,
       record: record,
-      syncedToFirestore: firestoreSuccess,
-      syncedToGoogleSheets: sheetsSuccess
+      syncedToFirestore: firestoreSuccess
     };
   }
 
